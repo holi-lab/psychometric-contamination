@@ -37,7 +37,7 @@ LLMs recognize psychometric inventory items and even understand what they measur
 If you use this work, please cite:
 
 ```bibtex
-@misc{han2026quantifyingdatacontaminationpsychometric,
+@article{han2026quantifyingdatacontaminationpsychometric,
       title={Quantifying Data Contamination in Psychometric Evaluations of LLMs}, 
       author={Jongwook Han and Woojung Song and Jonggeun Lee and Yohan Jo},
       year={2026},
