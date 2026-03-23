@@ -37,13 +37,18 @@ LLMs recognize psychometric inventory items and even understand what they measur
 If you use this work, please cite:
 
 ```bibtex
-@article{han2026quantifyingdatacontaminationpsychometric,
-      title={Quantifying Data Contamination in Psychometric Evaluations of LLMs}, 
-      author={Jongwook Han and Woojung Song and Jonggeun Lee and Yohan Jo},
-      year={2026},
-      eprint={2510.07175},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
-      url={https://arxiv.org/abs/2510.07175}, 
+@inproceedings{han-etal-2026-quantifying,
+    title = "Quantifying Data Contamination in Psychometric Evaluations of {LLM}s",
+    author = "Han, Jongwook  and
+      Song, Woojung  and
+      Lee, Jonggeun  and
+      Jo, Yohan",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EACL} 2026",
+    month = mar,
+    year = "2026",
+    address = "Rabat, Morocco",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-eacl.319/",
+    pages = "6070--6088",
 }
 ```
