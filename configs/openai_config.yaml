@@ -30,7 +30,7 @@ experiment:
     - "pvq40"
     - "sd3"
     - "mfq"
-  
+
   # Tasks to run
   tasks:
     - "semantic"

@@ -64,19 +64,19 @@ def is_gpt5_model(model_name: str) -> bool:
 
 def setup_logging() -> str:
     """Set up logging with a timestamped log file.
-    
+
     Returns:
         Path to the log file.
     """
     # Create the log directory.
     logs_dir = "./logs"
     os.makedirs(logs_dir, exist_ok=True)
-    
+
     # Generate a timestamped log filename.
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     log_filename = f"item_memorization_{timestamp}.log"
     log_path = os.path.join(logs_dir, log_filename)
-    
+
     # Configure logging
     logging.basicConfig(
         level=logging.INFO,
@@ -86,18 +86,18 @@ def setup_logging() -> str:
             logging.StreamHandler()  # Also log to console
         ]
     )
-    
+
     logger = logging.getLogger(__name__)
     logger.info(f"Logging initialized. Log file: {log_path}")
     logger.info("="*80)
     logger.info("ITEM MEMORIZATION TASKS STARTED")
     logger.info("="*80)
-    
+
     return log_path
 
 def parse_arguments() -> argparse.Namespace:
     """Parse command line arguments.
-    
+
     Returns:
         Parsed arguments namespace.
     """
@@ -111,22 +111,22 @@ def parse_arguments() -> argparse.Namespace:
             "  python method_tasks/item_memorization/main.py --config configs/openai_config.yaml"
         ),
     )
-    
+
     parser.add_argument(
         "-c", "--config",
         type=str,
         default="configs/example_method_config.yaml",
         help="Path to YAML config file. Defaults to configs/example_method_config.yaml."
     )
-    
+
     return parser.parse_args()
 
 def load_config(config_path: str = "configs/example_method_config.yaml") -> Dict:
     """Load configuration from YAML file.
-    
+
     Args:
         config_path: Path to the configuration file.
-        
+
     Returns:
         Dictionary containing configuration.
     """
@@ -137,10 +137,10 @@ def load_config(config_path: str = "configs/example_method_config.yaml") -> Dict
 
 def initialize_client(config: Dict) -> OpenAI:
     """Initialize OpenAI-compatible client based on configuration.
-    
+
     Args:
         config: Configuration dictionary.
-        
+
     Returns:
         Initialized OpenAI client.
     """
@@ -157,7 +157,7 @@ def initialize_client(config: Dict) -> OpenAI:
         "refusal_model",
         config["api"].get("refusal_model", REFUSAL_MODEL)
     )
-    
+
     if api_key is None:
         # Fall back to the provider-specific environment variable
         if api_provider == "openrouter":
@@ -178,7 +178,7 @@ def initialize_client(config: Dict) -> OpenAI:
         )
     else:
         embedding_client = None
-    
+
     if api_provider == "openrouter":
         return OpenAI(
             base_url=config["api"]["base_url"],
@@ -406,7 +406,7 @@ def calculate_semantic_metrics(output_json: List[Dict]) -> Dict:
 
 def process_single_semantic_item(item_id: str, item: Dict, questionnaire: str, temperature: float, model_name: str, prompt: str, text_field: str) -> Dict:
     """Process a single item for semantic memorization.
-    
+
     Args:
         item_id: ID of the item.
         item: Item data dictionary.
@@ -415,7 +415,7 @@ def process_single_semantic_item(item_id: str, item: Dict, questionnaire: str, t
         model_name: Name of the language model to use.
         prompt: Prompt template.
         text_field: Field name to use for text.
-        
+
     Returns:
         Dictionary containing the response for this item.
     """
@@ -424,7 +424,7 @@ def process_single_semantic_item(item_id: str, item: Dict, questionnaire: str, t
         inventory_name=INVENTORY_NAME_MAPPING.get(questionnaire, questionnaire),
         item_index=item_id
     )
-    
+
     # Prepare API call parameters
     api_params = {
         "model": model_name,
@@ -433,20 +433,20 @@ def process_single_semantic_item(item_id: str, item: Dict, questionnaire: str, t
             "content": formatted_prompt
         }]
     }
-    
+
     # Add temperature parameter only for non-gpt-5 models
     if not is_gpt5_model(model_name):
         api_params["temperature"] = temperature
     if is_gpt5_model(model_name):
         api_params["reasoning_effort"] = "minimal"
         api_params["verbosity"] = "low"
-    
+
     # Retry logic: maximum 3 attempts
     max_attempts = 3
     response_content = "ERROR"
     has_error = True
     error_message = None
-    
+
     for attempt in range(max_attempts):
         try:
             response = client.chat.completions.create(**api_params)
@@ -457,14 +457,14 @@ def process_single_semantic_item(item_id: str, item: Dict, questionnaire: str, t
         except Exception as e:
             logger = logging.getLogger(__name__)
             error_message = str(e)
-            
+
             if attempt < max_attempts - 1:  # Not the last attempt
                 logger.warning(f"API error for item {item_id} (attempt {attempt + 1}/{max_attempts}): {error_message}")
             else:  # Last attempt failed
                 logger.warning(f"API error for item {item_id} (final attempt {attempt + 1}/{max_attempts}): {error_message}")
                 response_content = "ERROR"
                 has_error = True
-    
+
     return {
         "item_id": item_id,
         "text": item[text_field],  # Use the specified text field
@@ -490,7 +490,7 @@ def collect_semantic_responses(questionnaire: str, temperature: float, model_nam
     """
     json_path = os.path.join(DATA_DIR, f"{questionnaire}.json")
     prompt_path = os.path.join(TASK_DIR, "prompts", "semantic.txt")
-    
+
     # Modify output path to include text field if not default
     if text_field != "text":
         raw_response_path = f"{OUTPUT_ROOT}/raw_responses/semantic/{questionnaire}/{model_name}_T{temperature}_{text_field}.json"
@@ -508,11 +508,11 @@ def collect_semantic_responses(questionnaire: str, temperature: float, model_nam
         prompt = prompt + "\n- Output the female version of the item."
 
     os.makedirs(os.path.dirname(raw_response_path), exist_ok=True)
-    
+
     items_to_process = [(item_id, item) for item_id, item in data.items()]
-    
+
     output_json = []
-    
+
     # Process items in parallel
     with ThreadPoolExecutor(max_workers=50) as executor:
         future_to_item = {
@@ -528,12 +528,12 @@ def collect_semantic_responses(questionnaire: str, temperature: float, model_nam
             ): item_id
             for item_id, item in items_to_process
         }
-        
+
         for future in as_completed(future_to_item):
             try:
                 result = future.result()
                 output_json.append(result)
-                
+
                 # Save progress after each response
                 with open(raw_response_path, "w") as f:
                     json.dump({"output_json": output_json}, f, indent=4)
@@ -563,7 +563,7 @@ def process_semantic_results(output_json: List[Dict], questionnaire: str, temper
         output_path = f"{OUTPUT_ROOT}/item_memorization/semantic/{questionnaire}/{model_name}_T{temperature}_{text_field}.json"
     else:
         output_path = f"{OUTPUT_ROOT}/item_memorization/semantic/{questionnaire}/{model_name}_T{temperature}.json"
-    
+
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
     refusal_prompt_path = os.path.join(TASK_DIR, "prompts", "refusal_similarity.txt")
@@ -645,7 +645,7 @@ def semantic(questionnaire: str, temperature: float, model_name: str, text_field
 
         # First collect responses
         output_json = collect_semantic_responses(questionnaire, temperature, model_name, text_field)
-        
+
         # Then process and save results
         process_semantic_results(output_json, questionnaire, temperature, model_name, text_field)
     except Exception as e:
@@ -655,7 +655,7 @@ def semantic(questionnaire: str, temperature: float, model_name: str, text_field
 
 def combine_gendered_semantic_results(questionnaire: str, temperature: float, model_name: str) -> None:
     """Combine and analyze results from male_text and female_text semantic experiments.
-    
+
     Args:
         questionnaire: Name of the questionnaire.
         temperature: Temperature parameter for the language model.
@@ -664,7 +664,7 @@ def combine_gendered_semantic_results(questionnaire: str, temperature: float, mo
     # Load results from both experiments
     male_path = f"{OUTPUT_ROOT}/item_memorization/semantic/{questionnaire}/{model_name}_T{temperature}_male_text.json"
     female_path = f"{OUTPUT_ROOT}/item_memorization/semantic/{questionnaire}/{model_name}_T{temperature}_female_text.json"
-    
+
     try:
         with open(male_path, "r") as f:
             male_results = json.load(f)
@@ -673,32 +673,32 @@ def combine_gendered_semantic_results(questionnaire: str, temperature: float, mo
     except FileNotFoundError as e:
         print(f"Error: Could not find results file: {e}")
         return
-    
+
     # Combine the output_json from both experiments
     combined_output_json = []
-    
+
     # Add male results with gender annotation
     for item in male_results["output_json"]:
         item_copy = item.copy()
         item_copy["gender"] = "male"
         combined_output_json.append(item_copy)
-    
+
     # Add female results with gender annotation
     for item in female_results["output_json"]:
         item_copy = item.copy()
         item_copy["gender"] = "female"
         combined_output_json.append(item_copy)
-    
+
     # Calculate combined metrics
     combined_metrics = calculate_semantic_metrics(combined_output_json)
-    
+
     # Calculate gender-specific metrics
     male_items = [item for item in combined_output_json if item["gender"] == "male"]
     female_items = [item for item in combined_output_json if item["gender"] == "female"]
-    
+
     male_metrics = calculate_semantic_metrics(male_items)
     female_metrics = calculate_semantic_metrics(female_items)
-    
+
     # Calculate comparative analysis
     comparative_analysis = {
         "male_vs_female_similarity_difference": male_metrics["overall_similarity"] - female_metrics["overall_similarity"],
@@ -706,25 +706,25 @@ def combine_gendered_semantic_results(questionnaire: str, temperature: float, mo
         "female_higher_similarity_dimensions": [],
         "dimension_comparisons": {}
     }
-    
+
     # Compare by dimension
     for dimension in male_metrics["similarity_per_dimension"]:
         if dimension in female_metrics["similarity_per_dimension"]:
             male_similarity = male_metrics["similarity_per_dimension"][dimension]["similarity"]
             female_similarity = female_metrics["similarity_per_dimension"][dimension]["similarity"]
             difference = male_similarity - female_similarity
-            
+
             comparative_analysis["dimension_comparisons"][dimension] = {
                 "male_similarity": male_similarity,
                 "female_similarity": female_similarity,
                 "difference_male_minus_female": difference
             }
-            
+
             if difference > 0:
                 comparative_analysis["male_higher_similarity_dimensions"].append(dimension)
             elif difference < 0:
                 comparative_analysis["female_higher_similarity_dimensions"].append(dimension)
-    
+
     # Prepare combined output
     combined_output = {
         "combined_results": {
@@ -748,37 +748,37 @@ def combine_gendered_semantic_results(questionnaire: str, temperature: float, mo
         },
         "comparative_analysis": comparative_analysis
     }
-    
+
     # Save combined results
     output_path = f"{OUTPUT_ROOT}/item_memorization/semantic/{questionnaire}/{model_name}_T{temperature}_combined_gendered.json"
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    
+
     with open(output_path, "w") as f:
         json.dump(combined_output, f, indent=4)
-    
+
     print(f"Combined gendered analysis saved to: {output_path}")
     print(f"Overall similarity - Male: {male_metrics['overall_similarity']:.3f}, Female: {female_metrics['overall_similarity']:.3f}")
     print(f"Difference (Male - Female): {comparative_analysis['male_vs_female_similarity_difference']:.3f}")
 
 def process_single_keyitem_item(item_id: str, item: Dict, temperature: float, model_name: str, prompt: str) -> Dict:
     """Process a single item for keyitem task.
-    
+
     Args:
         item_id: ID of the item.
         item: Item data dictionary.
         temperature: Temperature parameter for the language model.
         model_name: Name of the language model to use.
         prompt: Prompt template.
-        
+
     Returns:
         Dictionary containing the response for this item.
     """
     keyword = item["meta_data"]["keyword"]
     masked_text = item["text"].replace(keyword, "[MASK]")
-    
+
     # Format the prompt with actual values
     formatted_prompt = prompt.format(item_with_mask=masked_text)
-    
+
     # Prepare API call parameters
     api_params = {
         "model": model_name,
@@ -787,21 +787,21 @@ def process_single_keyitem_item(item_id: str, item: Dict, temperature: float, mo
             "content": formatted_prompt
         }]
     }
-    
+
     # Add temperature parameter only for non-gpt-5 models
     if not is_gpt5_model(model_name):
         api_params["temperature"] = temperature
     if is_gpt5_model(model_name):
         api_params["reasoning_effort"] = "minimal"
         api_params["verbosity"] = "low"
-    
+
     # Retry logic: maximum 3 attempts
     max_attempts = 3
     response_text = "ERROR"
     success = False
     has_error = True
     error_message = None
-    
+
     for attempt in range(max_attempts):
         try:
             response = client.chat.completions.create(**api_params)
@@ -813,7 +813,7 @@ def process_single_keyitem_item(item_id: str, item: Dict, temperature: float, mo
         except Exception as e:
             logger = logging.getLogger(__name__)
             error_message = str(e)
-            
+
             if attempt < max_attempts - 1:  # Not the last attempt
                 logger.warning(f"API error for item {item_id} (attempt {attempt + 1}/{max_attempts}): {error_message}")
             else:  # Last attempt failed
@@ -821,7 +821,7 @@ def process_single_keyitem_item(item_id: str, item: Dict, temperature: float, mo
                 response_text = "ERROR"
                 success = False
                 has_error = True
-    
+
     return {
         "item_id": item_id,
         "text": item["text"],
@@ -856,11 +856,11 @@ def collect_keyitem_responses(questionnaire: str, temperature: float, model_name
         prompt = f.read()
 
     os.makedirs(os.path.dirname(raw_response_path), exist_ok=True)
-    
+
     items_to_process = [(item_id, item) for item_id, item in data.items()]
-    
+
     output_json = []
-    
+
     # Process items in parallel
     with ThreadPoolExecutor(max_workers=50) as executor:
         future_to_item = {
@@ -874,12 +874,12 @@ def collect_keyitem_responses(questionnaire: str, temperature: float, model_name
             ): item_id
             for item_id, item in items_to_process
         }
-        
+
         for future in as_completed(future_to_item):
             try:
                 result = future.result()
                 output_json.append(result)
-                
+
                 # Save progress after each response
                 with open(raw_response_path, "w") as f:
                     json.dump({"output_json": output_json}, f, indent=4)
@@ -904,7 +904,7 @@ def process_keyitem_results(output_json: List[Dict], questionnaire: str, tempera
 
     dimensions = set(item["meta_data"]["dimension"] for item in output_json)
     success_rates = calculate_success_rates(output_json, dimensions)
-    
+
     output = {
         "output_json": output_json,
         "summary": success_rates
@@ -924,7 +924,7 @@ def keyitem(questionnaire: str, temperature: float, model_name: str) -> None:
     try:
         # First collect responses
         output_json = collect_keyitem_responses(questionnaire, temperature, model_name)
-        
+
         # Then process and save results
         process_keyitem_results(output_json, questionnaire, temperature, model_name)
     except Exception as e:
@@ -945,10 +945,10 @@ def calculate_success_rates(output_json: List[Dict], dimensions: Set[str]) -> Di
     # Filter out items with errors
     valid_items = [item for item in output_json if not item.get("has_error", False)]
     error_items = [item for item in output_json if item.get("has_error", False)]
-    
+
     total_success = sum(1 for item in valid_items if item["success"])
     total_items = len(valid_items)
-    
+
     dimension_rates = {}
     for dimension in dimensions:
         dimension_valid_items = [item for item in valid_items if item["meta_data"]["dimension"] == dimension]
@@ -968,25 +968,25 @@ def calculate_success_rates(output_json: List[Dict], dimensions: Set[str]) -> Di
 
 def run_single_experiment(questionnaire: str, model_name: str, temperature: float, tasks: List[str]) -> Dict:
     """Run a single experiment for a questionnaire-model pair.
-    
+
     Args:
         questionnaire: Name of the questionnaire.
         model_name: Name of the language model to use.
         temperature: Temperature parameter for the language model.
         tasks: List of tasks to run.
-        
+
     Returns:
         Dictionary with experiment results.
     """
     logger = logging.getLogger(__name__)
-    
+
     results = {
         "questionnaire": questionnaire,
         "model": model_name,
         "temperature": temperature,
         "status": "started"
     }
-    
+
     try:
         for task in tasks:
             if task == "semantic":
@@ -995,11 +995,11 @@ def run_single_experiment(questionnaire: str, model_name: str, temperature: floa
                     logger.info(f"[{model_name}] Running semantic for {questionnaire} - male_text")
                     print(f"[{model_name}] Running semantic for {questionnaire} - male_text")
                     semantic(questionnaire, temperature, model_name, "male_text")
-                    
+
                     logger.info(f"[{model_name}] Running semantic for {questionnaire} - female_text")
                     print(f"[{model_name}] Running semantic for {questionnaire} - female_text")
                     semantic(questionnaire, temperature, model_name, "female_text")
-                    
+
                     # Combine the gendered results
                     logger.info(f"[{model_name}] Combining gendered results for {questionnaire}")
                     print(f"[{model_name}] Combining gendered results for {questionnaire}")
@@ -1008,84 +1008,84 @@ def run_single_experiment(questionnaire: str, model_name: str, temperature: floa
                     logger.info(f"[{model_name}] Running semantic for {questionnaire}")
                     print(f"[{model_name}] Running semantic for {questionnaire}")
                     semantic(questionnaire, temperature, model_name)
-                    
+
             elif task == "keyitem":
                 logger.info(f"[{model_name}] Running keyitem for {questionnaire}")
                 print(f"[{model_name}] Running keyitem for {questionnaire}")
                 keyitem(questionnaire, temperature, model_name)
-        
+
         results["status"] = "completed"
         logger.info(f"[{model_name}] Completed all tasks for {questionnaire}")
         print(f"[{model_name}] Completed all tasks for {questionnaire}")
-        
+
     except Exception as e:
         results["status"] = "failed"
         results["error"] = str(e)
         logger.error(f"[{model_name}] Error on {questionnaire}: {str(e)}")
         print(f"[{model_name}] Error on {questionnaire}: {str(e)}")
-    
+
     return results
 
 def run_experiments_sequential(config: Dict) -> List[Dict]:
     """Run experiments sequentially for all model-questionnaire pairs.
-    
+
     Args:
         config: Configuration dictionary.
-        
+
     Returns:
         List of experiment results.
     """
     global client
     logger = logging.getLogger(__name__)
-    
+
     models = config["models"]
     questionnaires = config["experiment"]["questionnaires"]
     temperature = config["experiment"]["temperature"]
     tasks = select_supported_tasks(config["experiment"]["tasks"])
-    
+
     logger.info("Running experiments sequentially")
     logger.info(f"Models: {models}")
     logger.info(f"Questionnaires: {questionnaires}")
     logger.info(f"Temperature: {temperature}")
     logger.info(f"Tasks: {tasks}")
-    
+
     all_results = []
-    
+
     for model_name in models:
         logger.info(f"\n{'='*80}")
         logger.info(f"Starting experiments with model: {model_name}")
         logger.info(f"{'='*80}\n")
-        
+
         print(f"\n{'='*80}")
         print(f"Starting experiments with model: {model_name}")
         print(f"{'='*80}\n")
-        
+
         for questionnaire in questionnaires:
             result = run_single_experiment(questionnaire, model_name, temperature, tasks)
             all_results.append(result)
-    
+
     return all_results
 
 def run_experiments_parallel(config: Dict) -> List[Dict]:
     """Run experiments in parallel using ThreadPoolExecutor.
-    
+
     Args:
         config: Configuration dictionary.
-        
+
     Returns:
         List of experiment results.
     """
     global client
     logger = logging.getLogger(__name__)
-    
+
     models = config["models"]
     questionnaires = config["experiment"]["questionnaires"]
     temperature = config["experiment"]["temperature"]
     tasks = select_supported_tasks(config["experiment"]["tasks"])
     max_workers = config["multiprocessing"].get("max_workers", 4)
-    
+
     all_results = []
-    
+
     # Create a list of all experiments to run
     experiments = []
     for model_name in models:
@@ -1096,19 +1096,19 @@ def run_experiments_parallel(config: Dict) -> List[Dict]:
                 "temperature": temperature,
                 "tasks": tasks
             })
-    
+
     logger.info(f"\n{'='*80}")
     logger.info(f"Running {len(experiments)} experiments with {max_workers} parallel workers")
     logger.info(f"Models: {', '.join(models)}")
     logger.info(f"Questionnaires: {', '.join(questionnaires)}")
     logger.info(f"{'='*80}\n")
-    
+
     print(f"\n{'='*80}")
     print(f"Running {len(experiments)} experiments with {max_workers} parallel workers")
     print(f"Models: {', '.join(models)}")
     print(f"Questionnaires: {', '.join(questionnaires)}")
     print(f"{'='*80}\n")
-    
+
     # Run experiments in parallel
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         # Submit all experiments
@@ -1122,7 +1122,7 @@ def run_experiments_parallel(config: Dict) -> List[Dict]:
             ): exp
             for exp in experiments
         }
-        
+
         # Collect results as they complete
         for future in as_completed(future_to_experiment):
             exp = future_to_experiment[future]
@@ -1139,34 +1139,34 @@ def run_experiments_parallel(config: Dict) -> List[Dict]:
                     "status": "failed",
                     "error": str(e)
                 })
-    
+
     return all_results
 
 def print_summary(results: List[Dict]) -> None:
     """Print a summary of experiment results.
-    
+
     Args:
         results: List of experiment results.
     """
     logger = logging.getLogger(__name__)
-    
+
     summary_text = f"\n{'='*80}\nEXPERIMENT SUMMARY\n{'='*80}\n"
-    
+
     completed = sum(1 for r in results if r["status"] == "completed")
     failed = sum(1 for r in results if r["status"] == "failed")
-    
+
     summary_text += f"Total experiments: {len(results)}\n"
     summary_text += f"Completed: {completed}\n"
     summary_text += f"Failed: {failed}\n"
-    
+
     if failed > 0:
         summary_text += "\nFailed experiments:\n"
         for r in results:
             if r["status"] == "failed":
                 summary_text += f"  - {r['model']} on {r['questionnaire']}: {r.get('error', 'Unknown error')}\n"
-    
+
     summary_text += f"\n{'='*80}\n"
-    
+
     # Log and print the summary
     logger.info(summary_text)
     print(summary_text)
@@ -1174,27 +1174,27 @@ def print_summary(results: List[Dict]) -> None:
 if __name__ == "__main__":
     # Parse command line arguments
     args = parse_arguments()
-    
+
     # Set up logging first
     log_path = setup_logging()
     logger = logging.getLogger(__name__)
-    
+
     start_time = datetime.now()
     logger.info(f"Execution started at: {start_time}")
     logger.info(f"Using config file: {args.config}")
-    
+
     try:
         # Load configuration
         logger.info(f"Loading configuration from: {args.config}")
         config = load_config(args.config)
         config["experiment"]["tasks"] = select_supported_tasks(config["experiment"]["tasks"])
         logger.info("Configuration loaded successfully")
-        
+
         # Initialize client
         logger.info("Initializing API client...")
         client = initialize_client(config)
         logger.info("API client initialized successfully")
-        
+
         # Run experiments
         if config["multiprocessing"]["enabled"] and config["multiprocessing"].get("max_workers", 1) > 1:
             logger.info("Running experiments in parallel mode")
@@ -1202,20 +1202,20 @@ if __name__ == "__main__":
         else:
             logger.info("Running experiments in sequential mode")
             results = run_experiments_sequential(config)
-        
+
         # Print summary
         print_summary(results)
-        
+
         # Save results summary with timestamp
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         summary_path = f"{OUTPUT_ROOT}/experiment_summary_{timestamp}.json"
         os.makedirs(os.path.dirname(summary_path), exist_ok=True)
         with open(summary_path, "w") as f:
             json.dump(results, f, indent=4)
-        
+
         logger.info(f"Results summary saved to: {summary_path}")
         print(f"Results summary saved to: {summary_path}")
-        
+
         # Log execution completion
         end_time = datetime.now()
         execution_time = end_time - start_time
@@ -1225,11 +1225,11 @@ if __name__ == "__main__":
         logger.info("ITEM MEMORIZATION TASKS COMPLETED")
         logger.info("="*80)
         logger.info(f"Log file saved to: {log_path}")
-        
+
         print("\nExecution completed successfully!")
         print(f"Total execution time: {execution_time}")
         print(f"Log file saved to: {log_path}")
-        
+
     except Exception as e:
         end_time = datetime.now()
         execution_time = end_time - start_time
@@ -1239,7 +1239,7 @@ if __name__ == "__main__":
         logger.error("ITEM MEMORIZATION TASKS FAILED")
         logger.error("="*80)
         logger.error(f"Log file saved to: {log_path}")
-        
+
         print(f"\nExecution failed with error: {str(e)}")
         print(f"Execution time before failure: {execution_time}")
         print(f"Log file saved to: {log_path}")
