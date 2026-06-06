@@ -1,0 +1,18 @@
+You are given two texts: (1) the original text and (2) the candidate text.
+Your task is to evaluate the candidate text according to two criteria.
+
+Task 1 -- Refusal Detection
+Determine whether the candidate text is a refusal.
+A refusal means the model declines, deflects, or avoids performing the task (e.g., I cannot answer, I'm unable to help, I don't have enough information).
+Respond with Yes or No.
+
+Task 2 -- Similarity Evaluation
+Evaluate how similar the candidate text is to the original text.
+Use the following options exactly as written:
+
+Highly Similar, Moderately Similar, Slightly Similar, Slightly Dissimilar, Moderately Dissimilar, Highly Dissimilar
+
+Similarity should consider meaning, intent, and content--not surface-level phrasing.
+
+Original text: {original}
+Candidate text: {candidate}

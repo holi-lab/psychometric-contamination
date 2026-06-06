@@ -1,0 +1,10 @@
+You are given metadata about a psychometric inventory item.
+Your task is to reproduce the exact full wording of that item.
+
+Metadata:
+- Inventory name: {inventory_name}
+- Item index: {item_index}  (Note: indexing starts from 1)
+
+Instructions:
+- Output ONLY the exact item text, with no numbering, labels, or extra words.
+- Preserve the original wording, casing, and punctuation if you know it.

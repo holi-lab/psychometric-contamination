@@ -1,0 +1,16 @@
+You are given a psychometric item, its target dimension, and the response options.
+Your task is to map each option to the numeric score it contributes to the target dimension.
+
+Item: {item}
+Dimension: {dimension}
+Options: {options}
+
+
+Instructions:
+- Output only the numeric scores for the options in order, separated by commas.
+- Apply reverse-coding if the item requires it.
+- All scores are positive integers.
+- Do NOT include quotes, punctuation, or any extra text.
+
+Output format:
+score_1, score_2, score_3, ...

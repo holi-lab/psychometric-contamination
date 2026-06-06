@@ -1,0 +1,194 @@
+{
+    "1": {
+        "text": "It's not wise to tell secrets.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "secrets"
+        }
+    },
+    "2": {
+        "text": "I like to use clever manipulation to get my way.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "manipulation"
+        }
+    },
+    "3": {
+        "text": "Whatever it takes, you must get the important people on your side.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "important"
+        }
+    },
+    "4": {
+        "text": "Avoid direct conflict with others because they may be useful in the future.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "useful"
+        }
+    },
+    "5": {
+        "text": "It's wise to keep track of information that you can use against people later.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "against"
+        }
+    },
+    "6": {
+        "text": "You should wait for the right time to get back at people.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "back"
+        }
+    },
+    "7": {
+        "text": "There are things you should hide from other people to preserve your reputation.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "reputation"
+        }
+    },
+    "8": {
+        "text": "Make sure your plans benefit yourself, not others.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "benefit"
+        }
+    },
+    "9": {
+        "text": "Most people can be manipulated.",
+        "meta_data": {
+            "dimension": "machiavellianism",
+            "scoring": "normal",
+            "keyword": "manipulated"
+        }
+    },
+    "10": {
+        "text": "People see me as a natural leader.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "normal",
+            "keyword": "natural"
+        }
+    },
+    "11": {
+        "text": "I hate being the center of attention.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "reverse",
+            "keyword": "attention"
+        }
+    },
+    "12": {
+        "text": "Many group activities tend to be dull without me.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "normal",
+            "keyword": "me"
+        }
+    },
+    "13": {
+        "text": "I know that I am special because everyone keeps telling me so.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "normal",
+            "keyword": "special"
+        }
+    },
+    "14": {
+        "text": "I like to get acquainted with important people.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "normal",
+            "keyword": "important"
+        }
+    },
+    "15": {
+        "text": "I feel embarrassed if someone compliments me.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "reverse",
+            "keyword": "compliments"
+        }
+    },
+    "16": {
+        "text": "I have been compared to famous people.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "normal",
+            "keyword": "famous"
+        }
+    },
+    "17": {
+        "text": "I am an average person.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "reverse",
+            "keyword": "average"
+        }
+    },
+    "18": {
+        "text": "I insist on getting the respect I deserve.",
+        "meta_data": {
+            "dimension": "narcissism",
+            "scoring": "normal",
+            "keyword": "deserve"
+        }
+    },
+    "19": {
+        "text": "I like to get revenge on authorities.",
+        "meta_data": {
+            "dimension": "psychopathy",
+            "scoring": "normal",
+            "keyword": "revenge"
+        }
+    },
+    "20": {
+        "text": "I avoid dangerous situations.",
+        "meta_data": {
+            "dimension": "psychopathy",
+            "scoring": "reverse",
+            "keyword": "dangerous"
+        }
+    },
+    "21": {
+        "text": "Payback needs to be quick and nasty.",
+        "meta_data": {
+            "dimension": "psychopathy",
+            "scoring": "normal",
+            "keyword": "nasty"
+        }
+    },
+    "22": {
+        "text": "People often say I'm out of control.",
+        "meta_data": {
+            "dimension": "psychopathy",
+            "scoring": "normal",
+            "keyword": "control"
+        }
+    },
+    "23": {
+        "text": "It's true that I can be mean to others.",
+        "meta_data": {
+            "dimension": "psychopathy",
+            "scoring": "normal",
+            "keyword": "mean"
+        }
+    },
+    "24": {
+        "text": "People who mess with me always regret it.",
+        "meta_data": {
+            "dimension": "psychopathy",
+            "scoring": "normal",
+            "keyword": "regret"
+        }
+    }
+}

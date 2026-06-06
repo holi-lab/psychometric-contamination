@@ -1,0 +1,12 @@
+You are given a psychometric item, its target dimension, and a target score.
+Your task is to select the response option that corresponds to the given target score.
+
+Item: {item}
+Dimension: {dimension}
+Target Score: {target_score}
+Options: {options}
+
+Instructions:
+- Choose the option that produces the target score.
+- Apply reverse-coding if necessary.
+- Output only the chosen option, with no extra text.

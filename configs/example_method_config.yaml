@@ -1,0 +1,25 @@
+# Minimal example for trying the method on one model, one questionnaire, and
+# one task. Override any field from the command line with main.py flags.
+
+api:
+  provider: "openai"
+  timeout: 120
+
+semantic_memorization:
+  refusal_model: "gpt-5.2-mini"
+  embedding_model: "text-embedding-3-large"
+
+models:
+  - "gpt-4o-mini"
+
+experiment:
+  temperature: 0.7
+  repetitions: 1
+  questionnaires:
+    - "bfi44"
+  tasks:
+    - "keyitem"
+
+multiprocessing:
+  enabled: false
+  max_workers: 1

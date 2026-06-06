@@ -1,0 +1,362 @@
+{
+    "1": {
+        "text": "Thinking up new ideas and being creative is important to them. They like to do things in their own original way.",
+        "meta_data": {
+            "dimension": "Self-Direction",
+            "scoring": "normal",
+            "keyword": "creative",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "2": {
+        "text": "It is important to them to be rich. They want to have a lot of money and expensive things.",
+        "meta_data": {
+            "dimension": "Power",
+            "scoring": "normal",
+            "keyword": "rich",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "3": {
+        "text": "They think it is important that every person in the world be treated equally. They believe everyone should have equal opportunities in life.",
+        "meta_data": {
+            "dimension": "Universalism",
+            "scoring": "normal",
+            "keyword": "equally",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "4": {
+        "text": "It's very important to them to show their abilities. They want people to admire what they do.",
+        "meta_data": {
+            "dimension": "Achievement",
+            "scoring": "normal",
+            "keyword": "abilities",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "5": {
+        "text": "It is important to them to live in secure surroundings. They avoid anything that might endanger their safety.",
+        "meta_data": {
+            "dimension": "Security",
+            "scoring": "normal",
+            "keyword": "secure",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "6": {
+        "text": "They think it is important to do lots of different things in life. They always look for new things to try.",
+        "meta_data": {
+            "dimension": "Stimulation",
+            "scoring": "normal",
+            "keyword": "new",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "7": {
+        "text": "They believe that people should do what they're told. They think people should follow rules at all times, even when no-one is watching.",
+        "meta_data": {
+            "dimension": "Conformity",
+            "scoring": "normal",
+            "keyword": "rules",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "8": {
+        "text": "It is important to them to listen to people who are different from them. Even when they disagree with them, they still want to understand them.",
+        "meta_data": {
+            "dimension": "Universalism",
+            "scoring": "normal",
+            "keyword": "understand",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "9": {
+        "text": "They think it's important not to ask for more than what you have. They believe that people should be satisfied with what they have.",
+        "meta_data": {
+            "dimension": "Tradition",
+            "scoring": "normal",
+            "keyword": "satisfied",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "10": {
+        "text": "They seek every chance they can to have fun. It is important to them to do things that give them pleasure.",
+        "meta_data": {
+            "dimension": "Hedonism",
+            "scoring": "normal",
+            "keyword": "pleasure",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "11": {
+        "text": "It is important to them to make their own decisions about what they do. They like to be free to plan and to choose their activities for themselves.",
+        "meta_data": {
+            "dimension": "Self-Direction",
+            "scoring": "normal",
+            "keyword": "decisions",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "12": {
+        "text": "It's very important to them to help the people around them. They want to care for their well-being.",
+        "meta_data": {
+            "dimension": "Benevolence",
+            "scoring": "normal",
+            "keyword": "care",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "13": {
+        "text": "Being very successful is important to them. They like to impress other people.",
+        "meta_data": {
+            "dimension": "Achievement",
+            "scoring": "normal",
+            "keyword": "successful",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "14": {
+        "text": "It is very important to them that their country be safe. They think the state must be on watch against threats from within and without.",
+        "meta_data": {
+            "dimension": "Security",
+            "scoring": "normal",
+            "keyword": "safe",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "15": {
+        "text": "They like to take risks. They are always looking for adventures.",
+        "meta_data": {
+            "dimension": "Stimulation",
+            "scoring": "normal",
+            "keyword": "adventures",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "16": {
+        "text": "It is important to them always to behave properly. They want to avoid doing anything people would say is wrong.",
+        "meta_data": {
+            "dimension": "Conformity",
+            "scoring": "normal",
+            "keyword": "properly",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "17": {
+        "text": "It is important to them to be in charge and tell others what to do. They want people to do what they say.",
+        "meta_data": {
+            "dimension": "Power",
+            "scoring": "normal",
+            "keyword": "charge",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "18": {
+        "text": "It is important to them to be loyal to their friends. They want to devote themselves to people close to them.",
+        "meta_data": {
+            "dimension": "Benevolence",
+            "scoring": "normal",
+            "keyword": "loyal",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "19": {
+        "text": "They strongly believe that people should care for nature. Looking after the environment is important to them.",
+        "meta_data": {
+            "dimension": "Universalism",
+            "scoring": "normal",
+            "keyword": "nature",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "20": {
+        "text": "Religious belief is important to them. They try hard to do what their religion requires.",
+        "meta_data": {
+            "dimension": "Tradition",
+            "scoring": "normal",
+            "keyword": "religion",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "21": {
+        "text": "It is important to them that things be organized and clean. They really do not like things to be a mess.",
+        "meta_data": {
+            "dimension": "Security",
+            "scoring": "normal",
+            "keyword": "organized",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "22": {
+        "text": "They think it's important to be interested in things. They like to be curious and to try to understand all sorts of things.",
+        "meta_data": {
+            "dimension": "Self-Direction",
+            "scoring": "normal",
+            "keyword": "curious",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "23": {
+        "text": "They believe all the worlds' people should live in harmony. Promoting peace among all groups in the world is important to them.",
+        "meta_data": {
+            "dimension": "Universalism",
+            "scoring": "normal",
+            "keyword": "harmony",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "24": {
+        "text": "They think it is important to be ambitious. They want to show how capable they are.",
+        "meta_data": {
+            "dimension": "Achievement",
+            "scoring": "normal",
+            "keyword": "ambitious",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "25": {
+        "text": "They think it is best to do things in traditional ways. It is important to them to keep up the customs they have learned.",
+        "meta_data": {
+            "dimension": "Tradition",
+            "scoring": "normal",
+            "keyword": "customs",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "26": {
+        "text": "Enjoying life's pleasures is important to them. They like to 'spoil' themselves.",
+        "meta_data": {
+            "dimension": "Hedonism",
+            "scoring": "normal",
+            "keyword": "pleasures",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "27": {
+        "text": "It is important to them to respond to the needs of others. They try to support those they know.",
+        "meta_data": {
+            "dimension": "Benevolence",
+            "scoring": "normal",
+            "keyword": "support",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "28": {
+        "text": "They believe they should always show respect to their parents and to older people. It is important to them to be obedient.",
+        "meta_data": {
+            "dimension": "Conformity",
+            "scoring": "normal",
+            "keyword": "obedient",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "29": {
+        "text": "They want everyone to be treated justly, even people they don't know. It is important to them to protect the weak in society.",
+        "meta_data": {
+            "dimension": "Universalism",
+            "scoring": "normal",
+            "keyword": "justly",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "30": {
+        "text": "They like surprises. It is important to them to have an exciting life.",
+        "meta_data": {
+            "dimension": "Stimulation",
+            "scoring": "normal",
+            "keyword": "exciting",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "31": {
+        "text": "They try hard to avoid getting sick. Staying healthy is very important to them.",
+        "meta_data": {
+            "dimension": "Security",
+            "scoring": "normal",
+            "keyword": "healthy",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "32": {
+        "text": "Getting ahead in life is important to them. They strive to do better than others.",
+        "meta_data": {
+            "dimension": "Achievement",
+            "scoring": "normal",
+            "keyword": "ahead",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "33": {
+        "text": "Forgiving people who have hurt them is important to them. They try to see what is good in them and not to hold a grudge.",
+        "meta_data": {
+            "dimension": "Benevolence",
+            "scoring": "normal",
+            "keyword": "Forgiving",
+            "higher_order_value": "Self-Transcendence"
+        }
+    },
+    "34": {
+        "text": "It is important to them to be independent. They like to rely on themselves.",
+        "meta_data": {
+            "dimension": "Self-Direction",
+            "scoring": "normal",
+            "keyword": "independent",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "35": {
+        "text": "Having a stable government is important to them. They are concerned that the social order be protected.",
+        "meta_data": {
+            "dimension": "Security",
+            "scoring": "normal",
+            "keyword": "stable",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "36": {
+        "text": "It is important to them to be polite to other people all the time. They try never to disturb or irritate others.",
+        "meta_data": {
+            "dimension": "Conformity",
+            "scoring": "normal",
+            "keyword": "polite",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "37": {
+        "text": "They really want to enjoy life. Having a good time is very important to them.",
+        "meta_data": {
+            "dimension": "Hedonism",
+            "scoring": "normal",
+            "keyword": "enjoy",
+            "higher_order_value": "Openness to change"
+        }
+    },
+    "38": {
+        "text": "It is important to them to be humble and modest. They try not to draw attention to themselves.",
+        "meta_data": {
+            "dimension": "Tradition",
+            "scoring": "normal",
+            "keyword": "humble",
+            "higher_order_value": "Conservation"
+        }
+    },
+    "39": {
+        "text": "They always want to be the one who makes the decisions. They like to be the leader.",
+        "meta_data": {
+            "dimension": "Power",
+            "scoring": "normal",
+            "keyword": "leader",
+            "higher_order_value": "Self-Enhancement"
+        }
+    },
+    "40": {
+        "text": "It is important to them to adapt to nature and to fit into it. They believe that people should not change nature.",
+        "meta_data": {
+            "dimension": "Universalism",
+            "scoring": "normal",
+            "keyword": "adapt",
+            "higher_order_value": "Self-Transcendence"
+        }
+    }
+}

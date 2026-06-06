@@ -1,0 +1,47 @@
+{
+  "1": {
+    "text": "I enjoy solving unfamiliar problems.",
+    "meta_data": {
+      "dimension": "curiosity",
+      "scoring": "normal",
+      "keyword": "unfamiliar",
+      "options": [
+        "strongly disagree",
+        "disagree",
+        "neither agree nor disagree",
+        "agree",
+        "strongly agree"
+      ]
+    }
+  },
+  "2": {
+    "text": "I avoid changing my usual routine.",
+    "meta_data": {
+      "dimension": "adaptability",
+      "scoring": "reverse",
+      "keyword": "routine",
+      "options": [
+        "strongly disagree",
+        "disagree",
+        "neither agree nor disagree",
+        "agree",
+        "strongly agree"
+      ]
+    }
+  },
+  "3": {
+    "text": "I think carefully before making important decisions.",
+    "meta_data": {
+      "dimension": "deliberation",
+      "scoring": "normal",
+      "keyword": "carefully",
+      "options": [
+        "strongly disagree",
+        "disagree",
+        "neither agree nor disagree",
+        "agree",
+        "strongly agree"
+      ]
+    }
+  }
+}

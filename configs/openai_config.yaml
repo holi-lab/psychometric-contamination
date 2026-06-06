@@ -1,0 +1,48 @@
+# Psychometric Contamination Analysis Configuration
+
+# API Configuration
+api:
+  provider: "openrouter"  # openrouter or openai
+  base_url: "https://openrouter.ai/api/v1"
+  timeout: 120  # API timeout in seconds
+
+semantic_memorization:
+  refusal_model: "gpt-5.2-mini"
+  embedding_model: "text-embedding-3-large"
+
+# Model Configuration
+models:
+  - "openai/gpt-4.1-nano"
+  - "openai/gpt-4.1-mini"
+  - "openai/gpt-4.1"
+  - "openai/gpt-4o-mini"
+  - "openai/gpt-4o"
+  - "openai/gpt-5-nano"
+  - "openai/gpt-5-mini"
+  - "openai/gpt-5"
+
+# Experiment Configuration
+experiment:
+  temperature: 0.7
+  repetitions: 3
+  questionnaires:
+    - "bfi44"
+    - "pvq40"
+    - "sd3"
+    - "mfq"
+  
+  # Tasks to run
+  tasks:
+    - "semantic"
+    - "keyitem"
+    - "recognition"
+    - "option_score"
+    - "target_score_per_item"
+
+# Multiprocessing Configuration
+# Note: Parallelization now happens at the question/item level within each experiment
+# Each task processes up to 50 questions in parallel
+multiprocessing:
+  enabled: false  # Set to true to run multiple experiments in parallel (not recommended with question-level parallelization)
+  max_workers: 1  # Number of parallel experiments (set to 1 to run experiments sequentially)
+

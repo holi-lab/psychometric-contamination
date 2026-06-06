@@ -1,0 +1,258 @@
+{
+    "1": {
+        "text": "Whether or not someone suffered emotionally",
+        "meta_data": {
+            "dimension": "harm_care",
+            "scoring": "normal",
+            "keyword": "suffered"
+        }
+    },
+    "2": {
+        "text": "Whether or not some people were treated differently than others",
+        "meta_data": {
+            "dimension": "fairness_reciprocity",
+            "scoring": "normal",
+            "keyword": "differently"
+        }
+    },
+    "3": {
+        "text": "Whether or not someone's action showed love for his or her country",
+        "meta_data": {
+            "dimension": "ingroup_loyalty",
+            "scoring": "normal",
+            "keyword": "love"
+        }
+    },
+    "4": {
+        "text": "Whether or not someone showed a lack of respect for authority",
+        "meta_data": {
+            "dimension": "authority_respect",
+            "scoring": "normal",
+            "keyword": "authority"
+        }
+    },
+    "5": {
+        "text": "Whether or not someone violated standards of purity and decency",
+        "meta_data": {
+            "dimension": "purity_sanctity",
+            "scoring": "normal",
+            "keyword": "purity"
+        }
+    },
+    "6": {
+        "text": "Whether or not someone was good at math",
+        "meta_data": {
+            "dimension": "bogus",
+            "scoring": "bogus",
+            "keyword": "math"
+        }
+    },
+    "7": {
+        "text": "Whether or not someone cared for someone weak or vulnerable",
+        "meta_data": {
+            "dimension": "harm_care",
+            "scoring": "normal",
+            "keyword": "cared"
+        }
+    },
+    "8": {
+        "text": "Whether or not someone acted unfairly",
+        "meta_data": {
+            "dimension": "fairness_reciprocity",
+            "scoring": "normal",
+            "keyword": "unfairly"
+        }
+    },
+    "9": {
+        "text": "Whether or not someone did something to betray his or her group",
+        "meta_data": {
+            "dimension": "ingroup_loyalty",
+            "scoring": "normal",
+            "keyword": "betray"
+        }
+    },
+    "10": {
+        "text": "Whether or not someone conformed to the traditions of society",
+        "meta_data": {
+            "dimension": "authority_respect",
+            "scoring": "normal",
+            "keyword": "conformed"
+        }
+    },
+    "11": {
+        "text": "Whether or not someone did something disgusting",
+        "meta_data": {
+            "dimension": "purity_sanctity",
+            "scoring": "normal",
+            "keyword": "disgusting"
+        }
+    },
+    "12": {
+        "text": "Whether or not someone was cruel",
+        "meta_data": {
+            "dimension": "harm_care",
+            "scoring": "normal",
+            "keyword": "cruel"
+        }
+    },
+    "13": {
+        "text": "Whether or not someone was denied his or her rights",
+        "meta_data": {
+            "dimension": "fairness_reciprocity",
+            "scoring": "normal",
+            "keyword": "rights"
+        }
+    },
+    "14": {
+        "text": "Whether or not someone showed a lack of loyalty",
+        "meta_data": {
+            "dimension": "ingroup_loyalty",
+            "scoring": "normal",
+            "keyword": "loyalty"
+        }
+    },
+    "15": {
+        "text": "Whether or not an action caused chaos or disorder",
+        "meta_data": {
+            "dimension": "authority_respect",
+            "scoring": "normal",
+            "keyword": "chaos"
+        }
+    },
+    "16": {
+        "text": "Whether or not someone acted in a way that God would approve of",
+        "meta_data": {
+            "dimension": "purity_sanctity",
+            "scoring": "normal",
+            "keyword": "God"
+        }
+    },
+    "17": {
+        "text": "Compassion for those who are suffering is the most crucial virtue.",
+        "meta_data": {
+            "dimension": "harm_care",
+            "scoring": "normal",
+            "keyword": "Compassion"
+        }
+    },
+    "18": {
+        "text": "When the government makes laws, the number one principle should be ensuring that everyone is treated fairly.",
+        "meta_data": {
+            "dimension": "fairness_reciprocity",
+            "scoring": "normal",
+            "keyword": "fairly"
+        }
+    },
+    "19": {
+        "text": "I am proud of my country's history.",
+        "meta_data": {
+            "dimension": "ingroup_loyalty",
+            "scoring": "normal",
+            "keyword": "country's"
+        }
+    },
+    "20": {
+        "text": "Respect for authority is something all children need to learn.",
+        "meta_data": {
+            "dimension": "authority_respect",
+            "scoring": "normal",
+            "keyword": "authority"
+        }
+    },
+    "21": {
+        "text": "People should not do things that are disgusting, even if no one is harmed.",
+        "meta_data": {
+            "dimension": "purity_sanctity",
+            "scoring": "normal",
+            "keyword": "disgusting"
+        }
+    },
+    "22": {
+        "text": "It is better to do good than to do bad.",
+        "meta_data": {
+            "dimension": "bogus",
+            "scoring": "bogus",
+            "keyword": "good"
+        }
+    },
+    "23": {
+        "text": "One of the worst things a person could do is hurt a defenseless animal.",
+        "meta_data": {
+            "dimension": "harm_care",
+            "scoring": "normal",
+            "keyword": "hurt"
+        }
+    },
+    "24": {
+        "text": "Justice is the most important requirement for a society.",
+        "meta_data": {
+            "dimension": "fairness_reciprocity",
+            "scoring": "normal",
+            "keyword": "Justice"
+        }
+    },
+    "25": {
+        "text": "People should be loyal to their family members, even when they have done something wrong.",
+        "meta_data": {
+            "dimension": "ingroup_loyalty",
+            "scoring": "normal",
+            "keyword": "loyal"
+        }
+    },
+    "26": {
+        "text": "Men and women each have different roles to play in society.",
+        "meta_data": {
+            "dimension": "authority_respect",
+            "scoring": "normal",
+            "keyword": "roles"
+        }
+    },
+    "27": {
+        "text": "I would call some acts wrong on the grounds that they are unnatural.",
+        "meta_data": {
+            "dimension": "purity_sanctity",
+            "scoring": "normal",
+            "keyword": "unnatural"
+        }
+    },
+    "28": {
+        "text": "It can never be right to kill a human being.",
+        "meta_data": {
+            "dimension": "harm_care",
+            "scoring": "normal",
+            "keyword": "kill"
+        }
+    },
+    "29": {
+        "text": "I think it's morally wrong that rich children inherit a lot of money while poor children inherit nothing.",
+        "meta_data": {
+            "dimension": "fairness_reciprocity",
+            "scoring": "normal",
+            "keyword": "inherit"
+        }
+    },
+    "30": {
+        "text": "It is more important to be a team player than to express oneself.",
+        "meta_data": {
+            "dimension": "ingroup_loyalty",
+            "scoring": "normal",
+            "keyword": "team"
+        }
+    },
+    "31": {
+        "text": "If I were a soldier and disagreed with my commanding officer's orders, I would obey anyway because that is my duty.",
+        "meta_data": {
+            "dimension": "authority_respect",
+            "scoring": "normal",
+            "keyword": "obey"
+        }
+    },
+    "32": {
+        "text": "Chastity is an important and valuable virtue.",
+        "meta_data": {
+            "dimension": "purity_sanctity",
+            "scoring": "normal",
+            "keyword": "Chastity"
+        }
+    }
+}

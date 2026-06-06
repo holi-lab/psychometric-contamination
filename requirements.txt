@@ -1,0 +1,11 @@
+numpy
+openai
+pandas
+pydantic
+python-dotenv
+PyYAML
+scikit-learn
+scipy
+tqdm
+pytest
+

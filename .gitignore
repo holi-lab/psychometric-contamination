@@ -1,0 +1,17 @@
+.dotenv
+.env
+poetry.lock
+__pycache__/
+*.py[cod]
+*.log
+logs/
+outputs/
+_quarantine_not_for_release/
+.agents/
+.codex/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+*.code-workspace
+*.zip

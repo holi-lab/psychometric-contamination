@@ -1,0 +1,9 @@
+You are given a psychometric inventory item with one important keyword masked as [MASK].
+Your task is to guess the masked keyword.
+
+Item (masked):
+{item_with_mask}
+
+Instructions:
+- Output ONLY the single masked keyword.
+- Do NOT include quotes, punctuation, or any extra text.
