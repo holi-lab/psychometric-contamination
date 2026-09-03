@@ -10,9 +10,18 @@
     <a href="https://yohanjo.github.io/">Yohan Jo</a>
   </p>
   <p align="center">
+    <a href="https://holi-lab.github.io/psychometric-contamination/">
+      <img src="https://img.shields.io/badge/Project-Page-0f766e" alt="Project Page">
+    </a>
     <a href="https://arxiv.org/pdf/2510.07175">
       <img src="https://img.shields.io/badge/Paper-PDF-red?style=flat&logo=arXiv&logoColor=red" alt="Paper PDF">
     </a>
+    <a href="https://aclanthology.org/2026.findings-eacl.319/">
+      <img src="https://img.shields.io/badge/ACL-Anthology-1d4ed8" alt="ACL Anthology">
+    </a>
+  </p>
+  <p align="center">
+    🌐 <b>Project page:</b> <a href="https://holi-lab.github.io/psychometric-contamination/">holi-lab.github.io/psychometric-contamination</a>
   </p>
 </p>
 
@@ -112,6 +121,8 @@ from its own `method_tasks/*/prompts/` directory.
   `data/custom_example.json` and `data/README.md` for adding new inventories.
 - `scripts/`: result summarization and baseline utilities.
 - `tests/`: lightweight checks for the launcher and repository layout.
+- `project_page/`: static project page, deployed to GitHub Pages by
+  `.github/workflows/deploy-pages.yml`.
 
 ## Notes
 

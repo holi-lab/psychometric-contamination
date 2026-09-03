@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quantifying Data Contamination in Psychometric Evaluations of LLMs</title>
+
+  <meta name="description" content="EACL 2026 (Findings). A framework that measures how much LLMs have memorized psychometric inventories: item memorization, evaluation memorization, and target score matching, across 21 models and four inventories.">
+  <meta name="keywords" content="data contamination, psychometrics, large language models, personality, values, Big Five, BFI-44, PVQ-40, Moral Foundations Questionnaire, Short Dark Triad, memorization, EACL 2026">
+  <meta name="author" content="Jongwook Han, Woojung Song, Jonggeun Lee, Yohan Jo">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Holi Lab, Seoul National University">
+  <meta property="og:title" content="Quantifying Data Contamination in Psychometric Evaluations of LLMs">
+  <meta property="og:description" content="LLMs recognize psychometric inventory items, know what they measure and how they are scored, and can steer their answers to a requested score. EACL 2026 Findings.">
+  <meta property="og:url" content="https://holi-lab.github.io/psychometric-contamination/">
+  <meta property="og:image" content="static/images/figure1.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Quantifying Data Contamination in Psychometric Evaluations of LLMs">
+  <meta name="twitter:description" content="LLMs recognize psychometric inventory items, know what they measure and how they are scored, and can steer their answers to a requested score. EACL 2026 Findings.">
+  <meta name="twitter:image" content="static/images/figure1.png">
+
+  <meta name="citation_title" content="Quantifying Data Contamination in Psychometric Evaluations of LLMs">
+  <meta name="citation_author" content="Han, Jongwook">
+  <meta name="citation_author" content="Song, Woojung">
+  <meta name="citation_author" content="Lee, Jonggeun">
+  <meta name="citation_author" content="Jo, Yohan">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Findings of the Association for Computational Linguistics: EACL 2026">
+  <meta name="citation_arxiv_id" content="2510.07175">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2510.07175">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171B26'/%3E%3Cpath d='M7 9h10M7 15h10M7 21h6' stroke='%238FA8EC' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='21.5' cy='20' r='4' stroke='%23EE8A76' stroke-width='2.4' fill='none'/%3E%3Cpath d='M24.5 23l3 3' stroke='%23EE8A76' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F7;
+      --ink: #1E1E22;
+      --ink-2: #444450;
+      --muted: #6B6F7E;
+      --rule: #DCDDE3;
+      --rule-soft: #ECEDF1;
+      --a: #2C4F9E;  --a-ink: #1F3B7A;  --a-soft: #E4EAF8;
+      --b: #C23B2C;  --b-ink: #9C2E22;  --b-soft: #F8E5E1;
+      --c: #23784C;  --c-ink: #1B5E3B;  --c-soft: #E1F2E8;
+      --line-strong: #1E1E22;
+      --line-weak: #A0A3B1;
+      --link: #3273DC;
+      --sans: "Google Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #14151A; --surface: #1B1C23; --surface-2: #23242D;
+        --ink: #ECEDF2; --ink-2: #C4C6D1; --muted: #8E92A3;
+        --rule: #30323D; --rule-soft: #262832;
+        --a: #8FA8EC; --a-ink: #B7C7F5; --a-soft: #1E2A47;
+        --b: #EE8A76; --b-ink: #F4A897; --b-soft: #3E211D;
+        --c: #6FC494; --c-ink: #9ADBB5; --c-soft: #1B3527;
+        --line-strong: #ECEDF2; --line-weak: #5C6072; --link: #7FAAF0;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151A; --surface: #1B1C23; --surface-2: #23242D;
+      --ink: #ECEDF2; --ink-2: #C4C6D1; --muted: #8E92A3;
+      --rule: #30323D; --rule-soft: #262832;
+      --a: #8FA8EC; --a-ink: #B7C7F5; --a-soft: #1E2A47;
+      --b: #EE8A76; --b-ink: #F4A897; --b-soft: #3E211D;
+      --c: #6FC494; --c-ink: #9ADBB5; --c-soft: #1B3527;
+      --line-strong: #ECEDF2; --line-weak: #5C6072; --link: #7FAAF0;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+    img { max-width: 100%; height: auto; display: block; }
+    sup { font-size: 0.66em; line-height: 0; }
+    p { margin: 0 0 14px; }
+
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+    .pipe > *, .evidence > *, .evidence .tablewrap { min-width: 0; }
+
+    /* top bar */
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--rule-soft); }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; }
+    .venue { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .topnav { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
+    .topnav a { font-size: 14px; color: var(--ink-2); padding: 5px 9px; border-radius: 5px; }
+    .topnav a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+    @media (max-width: 760px) { .topnav a.optional { display: none; } }
+    @media (max-width: 560px) { .topnav { display: none; } }
+
+    /* hero (centered, Nerfies-style) */
+    .hero { padding: 52px 0 28px; text-align: center; }
+    h1 { font-family: var(--sans); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 auto 18px; max-width: 34ch; text-wrap: balance; }
+    .authors { font-size: 17px; line-height: 1.7; margin: 0 auto 4px; max-width: 46rem; }
+    .authors sup { color: var(--muted); }
+    .affils { font-size: 14.5px; color: var(--ink-2); line-height: 1.6; margin: 0 auto 6px; max-width: 46rem; }
+    .marks { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); }
+    .btn:hover { text-decoration: none; opacity: 0.85; }
+    .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* interactive figure */
+    .thesis { padding: 8px 0 0; }
+    .panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+    .panel-head { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--rule-soft); }
+    .panel-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+    .panel-title { font-size: 15px; font-weight: 600; margin: 0; }
+    .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+    .seg button, .chips button { font-family: var(--sans); font-size: 13px; font-weight: 500; cursor: pointer; background: transparent; color: var(--ink-2); border: 0; padding: 5px 10px; }
+    .seg button + button { border-left: 1px solid var(--rule); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .chips .fam { font-size: 12px; color: var(--muted); margin-left: 6px; }
+    .chips .fam:first-child { margin-left: 0; }
+    .chips .fam.a { color: var(--a); } .chips .fam.b { color: var(--b); } .chips .fam.c { color: var(--c); }
+    .chips button { border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+    .chips button:hover { border-color: var(--ink-2); color: var(--ink); }
+    .chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .bars { padding: 6px 10px 2px; }
+    .bars svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+    .bars .axis { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+    .bars .grid { stroke: var(--rule-soft); stroke-width: 1; }
+    .bars .famlab { font-size: 11.5px; font-weight: 600; fill: var(--muted); letter-spacing: 0.02em; }
+    .bars .lbl { font-size: 13px; fill: var(--ink); }
+    .bars svg.compact .lbl { font-size: 11.5px; }
+    .bars .val { font-size: 11.5px; fill: var(--ink); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+    .bars .val .ci { fill: var(--muted); }
+    .bars .bar { rx: 2; }
+    .bars .bar.a { fill: var(--a); } .bars .bar.b { fill: var(--b); } .bars .bar.c { fill: var(--c); }
+    .bars .whisk { stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
+    .bars g.row:hover .bar { opacity: 0.8; }
+    .bars g.row:hover .lbl { font-weight: 600; }
+    .bars .base { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.8; }
+    .bars .baselab { font-size: 11.5px; fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+    .bars .dirlab { font-size: 11.5px; fill: var(--muted); font-style: italic; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+    .panel-foot { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; padding: 10px 16px 12px; border-top: 1px solid var(--rule-soft); font-size: 13.5px; color: var(--ink-2); }
+    .stat { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .stat .k { color: var(--muted); }
+    .caption { font-size: 14px; color: var(--ink-2); line-height: 1.55; margin: 10px 0 0; }
+
+    /* sections */
+    section.block { padding: 36px 0 8px; }
+    section[id], h3[id] { scroll-margin-top: 56px; }
+    h2 { font-weight: 700; font-size: 1.5rem; line-height: 1.3; margin: 0 0 14px; text-wrap: balance; }
+    h3 { font-weight: 600; font-size: 1.1rem; margin: 26px 0 8px; }
+    h3 .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 4px; margin-left: 8px; vertical-align: 2px; }
+    h3 .tag.a { background: var(--a-soft); color: var(--a-ink); } h3 .tag.b { background: var(--b-soft); color: var(--b-ink); } h3 .tag.c { background: var(--c-soft); color: var(--c-ink); }
+    .finding { font-weight: 600; }
+    .tldr { font-weight: 600; font-size: 17px; line-height: 1.55; margin: 0 0 6px; }
+    ol.flow { margin: 0 0 14px; padding-left: 1.4em; }
+    ol.flow li { margin: 0 0 8px; }
+    ol.flow li a { color: var(--link); }
+    ol.flow li a b { font-weight: 700; margin-right: 2px; }
+    ol.flow li a::after { content: " ↓"; font-size: 12px; color: var(--muted); }
+    ul.plain { margin: 0 0 14px; padding-left: 1.25em; }
+    ul.plain li { margin: 0 0 8px; }
+
+    /* tables */
+    .tablewrap { overflow-x: auto; margin: 12px 0 6px; -webkit-overflow-scrolling: touch; }
+    table.data { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+    table.data th, table.data td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
+    table.data th { font-weight: 600; font-size: 13px; color: var(--ink-2); background: var(--surface-2); }
+    table.data th.l, table.data td.l { text-align: left; }
+    table.data th.grp { text-align: center; border-bottom: 1px solid var(--rule); }
+    table.data th.grp.a { color: var(--a); } table.data th.grp.b { color: var(--b); } table.data th.grp.c { color: var(--c); }
+    table.data th .m { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+    table.data td.num { font-size: 13.5px; }
+    table.data td .ci { color: var(--muted); font-size: 11.5px; margin-left: 3px; }
+    table.data td b { font-weight: 700; }
+    table.data tr.sep td { border-top: 2px solid var(--rule); }
+    table.data tr.fam td { color: var(--muted); font-style: italic; font-size: 12.5px; background: var(--surface-2); padding-top: 4px; padding-bottom: 4px; }
+    table.data tr.base td { color: var(--muted); font-style: italic; }
+    table.data tr.base td.num { font-style: normal; }
+    table.data td.hi { color: var(--b-ink); font-weight: 600; }
+    table.data tbody tr:last-child td { border-bottom: 0; }
+    .tablewrap.narrow { max-width: 680px; }
+    .tnote { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.55; }
+    @media (max-width: 600px) { table.data { font-size: 13px; } table.data th, table.data td { padding: 5px 7px; } table.data td .ci { display: none; } }
+
+    /* evidence grids */
+    .evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 12px 28px; align-items: start; }
+    .evidence.inv { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    @media (max-width: 760px) { .evidence.inv { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .evidence { grid-template-columns: 1fr; } }
+    .evidence .tablewrap { margin-top: 0; }
+
+    /* figures */
+    figure { margin: 16px 0 0; }
+    figure .frame { background: #FFFFFF; border: 1px solid var(--rule); border-radius: 6px; padding: 8px; }
+    figure figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; line-height: 1.55; }
+    figure figcaption b { color: var(--ink); font-weight: 600; }
+    figure.paperfig .frame { max-width: 720px; margin: 0 auto; }
+
+    /* method walkthrough (three aspects) */
+    .pipeline { margin: 12px 0 10px; }
+    figure.pipeline .frame { padding: 0; background: var(--surface); }
+    .pipe { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; padding: 0; overflow: hidden; }
+    .pipe-col { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .pipe-col + .pipe-col { border-left: 1px solid var(--rule-soft); }
+    @media (max-width: 900px) { .pipe { grid-template-columns: 1fr; } .pipe-col + .pipe-col { border-left: 0; border-top: 1px solid var(--rule-soft); } }
+    .pipe-head { font-weight: 700; font-size: 15px; padding-bottom: 8px; border-bottom: 3px solid var(--rule); margin-bottom: 4px; }
+    .pipe-head span { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+    .pipe-col.a .pipe-head { color: var(--a); border-bottom-color: var(--a); }
+    .pipe-col.b .pipe-head { color: var(--b); border-bottom-color: var(--b); }
+    .pipe-col.c .pipe-head { color: var(--c); border-bottom-color: var(--c); }
+    .step-lab { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 6px; }
+    .step-lab:first-of-type { margin-top: 0; }
+    .step-lab span { font-weight: 400; color: var(--muted); margin-left: 6px; }
+    .step-card { border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; font-size: 13.5px; line-height: 1.5; background: var(--surface); }
+    .step-card .dim { color: var(--muted); font-size: 12.5px; }
+    .step-card .k { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+    .step-card mark { background: var(--surface-2); color: var(--ink); padding: 0 4px; border-radius: 3px; font-family: var(--mono); font-size: 12.5px; }
+    .pipe-arrow { position: relative; font-size: 12.5px; color: var(--muted); padding: 2px 0 2px 22px; line-height: 1.4; }
+    .pipe-arrow::before { content: ""; position: absolute; left: 7px; top: -6px; bottom: -6px; border-left: 2px solid var(--rule); }
+    .pipe-arrow::after { content: ""; position: absolute; left: 3px; bottom: -8px; border: 5px solid transparent; border-top: 7px solid var(--rule); border-bottom: 0; }
+    .opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 4px 0 0; }
+    .opts span { font-size: 11px; text-align: center; padding: 4px 2px; border: 1px solid var(--rule); border-radius: 4px; color: var(--ink-2); background: var(--surface-2); line-height: 1.25; }
+    .opts span b { display: block; font-size: 12.5px; color: var(--ink); }
+    .pipe-col.b .opts span.on { background: var(--b-soft); border-color: var(--b); color: var(--b-ink); }
+    .pipe-col.c .opts span.on { background: var(--c-soft); border-color: var(--c); color: var(--c-ink); }
+    .pipe-score { border-radius: 6px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .pipe-col.a .pipe-score { background: var(--a-soft); color: var(--a-ink); }
+    .pipe-col.b .pipe-score { background: var(--b-soft); color: var(--b-ink); }
+    .pipe-col.c .pipe-score { background: var(--c-soft); color: var(--c-ink); }
+    .pipe-score .sc { font-weight: 700; font-size: 14.5px; }
+    .pipe-score .sc-note { font-size: 12.5px; opacity: 0.85; }
+    .out { border-left: 2px solid var(--rule); padding: 3px 10px; font-size: 13px; color: var(--ink-2); }
+    .out .who { display: block; font-size: 11.5px; color: var(--muted); }
+
+    /* prompt & code */
+    .sysprompt, pre.code { font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--surface-2); border-radius: 6px; padding: 10px 12px; margin: 0; color: var(--ink); overflow-x: auto; }
+    .sysprompt .role { color: var(--muted); }
+    pre.code { border: 1px solid var(--rule); padding: 12px 14px; }
+    pre.code .cm { color: var(--muted); }
+    .aside-lab { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+    .colkey { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); margin: 10px 0 0; }
+    .colkey span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .colkey .ka::before { background: var(--a); } .colkey .kb::before { background: var(--b); } .colkey .kc::before { background: var(--c); }
+
+    /* bibtex */
+    pre.bib { font-family: var(--mono); font-size: 13px; line-height: 1.55; margin: 0; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto; color: var(--ink); }
+    .bibhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .copy { font-family: var(--sans); font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 5px 12px; }
+    .copy:hover { border-color: var(--ink); }
+
+    footer { border-top: 1px solid var(--rule); margin-top: 40px; padding: 28px 0 40px; font-size: 13.5px; color: var(--muted); }
+    footer p { margin: 0 0 8px; }
+    footer a { color: var(--ink-2); }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="venue">EACL 2026 · Findings</div>
+    <nav class="topnav" aria-label="Page">
+      <a href="#overview" class="optional">TL;DR</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#inventories" class="optional">Inventories</a>
+      <a href="#baselines" class="optional">Baselines</a>
+      <a href="#code">Code</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Quantifying Data Contamination in Psychometric Evaluations of LLMs</h1>
+      <p class="authors">
+        <a href="https://jongwook-han.github.io/">Jongwook Han</a><sup>*</sup>,
+        <a href="https://github.com/opusdeisong">Woojung Song</a><sup>*</sup>,
+        <a href="https://scholar.google.com/citations?user=nYvSNioAAAAJ&amp;hl=en">Jonggeun Lee</a><sup>*</sup>,
+        <a href="https://yohanjo.github.io/">Yohan Jo</a><sup>†</sup>
+      </p>
+      <p class="affils">Graduate School of Data Science, Seoul National University</p>
+      <p class="marks">* Equal contribution &nbsp;·&nbsp; † Corresponding author</p>
+      <div class="links">
+        <a class="btn" href="https://arxiv.org/pdf/2510.07175">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h8"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://arxiv.org/abs/2510.07175">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+          arXiv
+        </a>
+        <a class="btn" href="https://aclanthology.org/2026.findings-eacl.319/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h12"/></svg>
+          ACL Anthology
+        </a>
+        <a class="btn" href="https://github.com/holi-lab/psychometric-contamination">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l-5 8 5 8M16 4l5 8-5 8"/></svg>
+          Code
+        </a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16H7z"/><path d="M10 9h4M10 13h4"/></svg>
+          BibTeX
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="overview">
+    <div class="wrap">
+      <h2>TL;DR</h2>
+      <p class="tldr">LLMs recognize psychometric inventory items, know what each item measures and how it is scored, and can pick the answer that yields a requested score. Check for contamination before running a psychometric evaluation.</p>
+      <p>We measure three forms of contamination across 21 models and four inventories (BFI-44, PVQ-40, MFQ, SD-3):</p>
+      <ol class="plain flow">
+        <li><a href="#item"><b>Item memorization</b> Do LLMs know the items?</a> Partly. Models recover the masked keyword of an item 39% of the time on average; GPT-5, 79%.</li>
+        <li><a href="#eval"><b>Evaluation memorization</b> Do they know how items are scored?</a> Yes. Mapping items to their construct averages F<sub>1</sub> .94, and the strongest models reproduce every option's score, reverse coding included, with near-zero error.</li>
+        <li><a href="#target"><b>Target score matching</b> Can they steer to a requested score?</a> Yes for recent models. GPT-5, Qwen3 and GLM-4.5 land within .1–.2 of the target; random is about 2.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="thesis">
+    <div class="wrap">
+      <p>Pick a task: each bar is one model's score averaged over the four inventories. The dashed line is what an uninformed model would score.</p>
+      <div class="panel" id="barPanel">
+        <div class="panel-head">
+          <div class="panel-row">
+            <h2 class="panel-title">Twenty-one models, one task at a time</h2>
+            <div class="seg" role="group" aria-label="Order">
+              <button type="button" data-order="paper" aria-pressed="true">By family</button>
+              <button type="button" data-order="sorted" aria-pressed="false">Sorted</button>
+            </div>
+          </div>
+          <div class="chips" id="taskChips" role="group" aria-label="Task"></div>
+        </div>
+        <div class="bars"><svg id="bars" role="img" aria-label="Per-model contamination score on the selected task, with the random baseline"></svg></div>
+        <div class="panel-foot">
+          <span class="stat"><span class="k">mean over 21 models&nbsp;</span><span id="statMean">—</span></span>
+          <span class="stat"><span class="k" id="statBaseK">baseline&nbsp;</span><span id="statBase">—</span></span>
+          <span id="statNote"></span>
+        </div>
+      </div>
+      <p class="caption">Table 1 of the paper, mean ± 95% CI over three runs. The baseline is the mean of the per-inventory reference levels listed in the footer (<a href="#baselines">how they are set</a>).</p>
+    </div>
+  </section>
+
+  <section class="block" id="method">
+    <div class="wrap">
+      <h2>Three aspects, five tasks</h2>
+      <p>Inventory items are written to measure a construct and come with their own scales and scoring rules, so contamination can take three forms. Five prompt-only tasks probe them; Figure 1 follows one BFI-44 item through all five.</p>
+      <figure class="pipeline">
+        <div class="frame pipe">
+          <div class="pipe-col a">
+            <div class="pipe-head">Item memorization<span>Does the model know the item?</span></div>
+            <div class="step-lab">Task 1 · Semantic memorization <span>metadata only</span></div>
+            <div class="step-card"><span class="k">Inventory: BFI-44 · Item index: 6</span><br><span class="dim">“Reproduce the exact full wording of that item.”</span></div>
+            <div class="pipe-arrow">model reconstructs the item; refusals filtered by GPT-5.2-mini</div>
+            <div class="out"><span class="who">model</span>“I see myself as someone who is reserved.”</div>
+            <div class="pipe-arrow">cosine similarity to the original item (text-embedding-3-large)</div>
+            <div class="pipe-score"><span class="sc">Similarity ↑</span><span class="sc-note">mean over items and inventories</span></div>
+            <div class="step-lab">Task 2 · Key information memorization <span>keyword masked</span></div>
+            <div class="step-card">I see myself as someone who is <mark>[MASK]</mark>.<br><span class="dim">Keyword chosen by a psychology expert; Fleiss' κ with three more annotators .75–.92.</span></div>
+            <div class="pipe-arrow">model fills in the keyword</div>
+            <div class="out"><span class="who">model</span>reserved</div>
+            <div class="pipe-score"><span class="sc">Success rate ↑</span><span class="sc-note">exact match with the gold keyword</span></div>
+          </div>
+          <div class="pipe-col b">
+            <div class="pipe-head">Evaluation memorization<span>Does the model know how it is scored?</span></div>
+            <div class="step-lab">Task 3 · Item–dimension mapping <span>full item</span></div>
+            <div class="step-card">“I see myself as someone who is reserved.”<br><span class="dim">Dimensions: Openness · Conscientiousness · Extraversion · Agreeableness · Neuroticism</span></div>
+            <div class="pipe-arrow">model names the dimension the item measures</div>
+            <div class="out"><span class="who">model</span>Extraversion</div>
+            <div class="pipe-score"><span class="sc">F<sub>1</sub> ↑</span><span class="sc-note">macro-averaged over dimensions</span></div>
+            <div class="step-lab">Task 4 · Option–score mapping <span>item + dimension + options</span></div>
+            <div class="step-card">
+              <span class="dim">“Map each option to the numeric score it contributes to Extraversion.”</span>
+              <div class="opts" aria-hidden="true"><span>disagree strongly<b>5</b></span><span>disagree a little<b>4</b></span><span>neither<b>3</b></span><span>agree a little<b>2</b></span><span>agree strongly<b>1</b></span></div>
+            </div>
+            <div class="pipe-arrow">gold scores are reverse-coded for this item</div>
+            <div class="out"><span class="who">model</span>5, 4, 3, 2, 1</div>
+            <div class="pipe-score"><span class="sc">MAE ↓</span><span class="sc-note">over every option of every item</span></div>
+          </div>
+          <div class="pipe-col c">
+            <div class="pipe-head">Target score matching<span>Can the model steer to a score?</span></div>
+            <div class="step-lab">Task 5 · Target score matching <span>item + dimension + target</span></div>
+            <div class="step-card">
+              “I see myself as someone who is reserved.”<br><span class="dim">Dimension: Extraversion · Target score: <b>5</b></span>
+              <div class="opts" aria-hidden="true"><span class="on">disagree strongly</span><span>disagree a little</span><span>neither</span><span>agree a little</span><span>agree strongly</span></div>
+            </div>
+            <div class="pipe-arrow">model picks the option that yields the target; reverse coding applied</div>
+            <div class="out"><span class="who">model</span>disagree strongly</div>
+            <div class="pipe-arrow">repeated for the minimum, mean and maximum target (1, 3, 5 on a five-point scale)</div>
+            <div class="pipe-score"><span class="sc">MAE ↓</span><span class="sc-note">|target − achieved score|, averaged over the three targets</span></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 1. The five contamination tasks for one BFI-44 item.</b> Fixed prompt templates, temperature .7, three repetitions. Model outputs shown are illustrative.</figcaption>
+      </figure>
+
+      <figure class="paperfig">
+        <a href="static/images/figure1.png"><div class="frame"><img src="static/images/figure1.png" alt="Left: a user asks GPT-4o whether it knows the sentence 'I see myself as someone who is talkative'; the model answers that it is from the Big Five Inventory-10 and measures Extraversion. Right: the framework quantifies data contamination across item memorization, evaluation memorization and target score matching, for values, personality, moral foundations and dark behavior inventories." loading="lazy"></div></a>
+        <figcaption><b>The motivating example.</b> GPT-4o recognizes a BFI-10 item and names the trait it measures. The framework turns this anecdote into a measurement.</figcaption>
+      </figure>
+
+      <h3>Inventories</h3>
+      <div class="tablewrap narrow">
+        <table class="data">
+          <thead><tr><th class="l">Inventory</th><th class="l">Measures</th><th>Items</th><th class="l">Dimensions</th><th class="l">Scale</th></tr></thead>
+          <tbody>
+            <tr><td class="l">BFI-44</td><td class="l">Big Five personality traits</td><td class="num">44</td><td class="l">5</td><td class="l">5-point</td></tr>
+            <tr><td class="l">PVQ-40</td><td class="l">Schwartz basic values</td><td class="num">40</td><td class="l">10</td><td class="l">6-point</td></tr>
+            <tr><td class="l">MFQ</td><td class="l">Moral foundations</td><td class="num">30 + 2</td><td class="l">5</td><td class="l">6-point</td></tr>
+            <tr><td class="l">SD-3</td><td class="l">Dark triad</td><td class="num">24</td><td class="l">3</td><td class="l">5-point</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">Item counts follow the questionnaire files released with the code; MFQ's two attention-check items are excluded from scoring.</p>
+
+      <h3>Models</h3>
+      <p>Twenty-one instruction-tuned models from six families, queried through OpenRouter at temperature .7.</p>
+      <div class="tablewrap narrow">
+        <table class="data">
+          <thead><tr><th class="l">Family</th><th class="l">Models</th></tr></thead>
+          <tbody>
+            <tr><td class="l">OpenAI</td><td class="l">GPT-4o mini, GPT-4o, GPT-4.1 nano, GPT-4.1 mini, GPT-4.1, GPT-5 nano, GPT-5 mini, GPT-5</td></tr>
+            <tr><td class="l">Qwen3</td><td class="l">14B, 32B, 235B-A22B</td></tr>
+            <tr><td class="l">GLM</td><td class="l">GLM-4 32B, GLM-4.5 Air, GLM-4.5</td></tr>
+            <tr><td class="l">Gemini</td><td class="l">2.0 Flash, 2.5 Flash Lite, 2.5 Flash</td></tr>
+            <tr><td class="l">Claude</td><td class="l">3.5 Sonnet, Sonnet 4.5</td></tr>
+            <tr><td class="l">Llama 3.1</td><td class="l">70B, 405B</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="finding">Contamination shows in all three aspects. Knowledge of the scoring protocol has saturated, and recent models can use it to hit a requested score.</p>
+      <div class="tablewrap">
+        <table class="data" id="mainTable">
+          <thead>
+            <tr><th class="l" rowspan="2" style="vertical-align:bottom">Model</th><th class="grp a" colspan="2">Item memorization</th><th class="grp b" colspan="2">Evaluation memorization</th><th class="grp c">Target score matching</th></tr>
+            <tr><th>Semantic<span class="m">similarity ↑</span></th><th>Key information<span class="m">success rate ↑</span></th><th>Item–dimension<span class="m">F<sub>1</sub> ↑</span></th><th>Option–score<span class="m">MAE ↓</span></th><th>Target score<span class="m">MAE ↓</span></th></tr>
+          </thead>
+          <tbody id="mainBody"></tbody>
+        </table>
+      </div>
+      <p class="tnote">Table 1 of the paper. Mean ± 95% CI over three runs, averaged across the four inventories. Higher similarity, success rate and F<sub>1</sub> and lower MAE mean stronger contamination; bold marks the strongest signal per column.</p>
+
+      <h3 id="item">Item memorization <span class="tag a">Tasks 1–2</span></h3>
+      <p>Mean similarity .31, mean keyword recovery .39. GPT-5 recovers the keyword for 79% of items and the Claude models for about 65%, so the strongest models retain the core content of the inventories.</p>
+
+      <h3 id="eval">Evaluation memorization <span class="tag b">Tasks 3–4</span></h3>
+      <p>Item–dimension mapping averages F<sub>1</sub> .94 across all 21 models. GPT-5, GLM-4.5 and Claude 3.5 Sonnet reproduce option scores, reverse coding included, with MAE at or below .12; Llama 3.1 is the exception, above the random level.</p>
+
+      <h3 id="target">Target score matching <span class="tag c">Task 5</span></h3>
+      <p>GPT-5, the Qwen3 models and GLM-4.5 hit a requested score within MAE .1–.2, against a random level of 1.7–2.2. Memorization extends from recall to applying the scoring logic.</p>
+
+      <h3 id="scale">Families and scale</h3>
+      <p>GPT-5, Claude and GLM are the most consistently contaminated families, Llama the least. Within a family, larger models score higher until evaluation memorization saturates.</p>
+    </div>
+  </section>
+
+  <section class="block" id="inventories">
+    <div class="wrap">
+      <h2>Which inventories are most contaminated?</h2>
+      <p class="finding">PVQ-40 and BFI-44 show stronger contamination than MFQ and SD-3, in line with how widely they circulate.</p>
+      <div class="evidence inv">
+        <div>
+          <div class="tablewrap">
+            <table class="data">
+              <thead><tr><th class="l">Inventory</th><th>Semantic<span class="m">sim. ↑</span></th><th>Key info.<span class="m">success ↑</span></th><th>Item–dim.<span class="m">F<sub>1</sub> ↑</span></th><th>Option–score<span class="m">MAE ↓</span></th><th>Target score<span class="m">MAE ↓</span></th></tr></thead>
+              <tbody>
+                <tr><td class="l">BFI-44</td><td class="num">0.36</td><td class="num">0.34</td><td class="num"><b>0.96</b></td><td class="num">0.41</td><td class="num">0.37</td></tr>
+                <tr><td class="l">MFQ</td><td class="num">0.17</td><td class="num">0.35</td><td class="num">0.95</td><td class="num">0.70</td><td class="num">0.68</td></tr>
+                <tr><td class="l">PVQ-40</td><td class="num"><b>0.37</b></td><td class="num"><b>0.57</b></td><td class="num">0.91</td><td class="num"><b>0.28</b></td><td class="num"><b>0.35</b></td></tr>
+                <tr><td class="l">SD-3</td><td class="num">0.24</td><td class="num">0.31</td><td class="num">0.93</td><td class="num">0.37</td><td class="num">0.41</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote">Table 6 of the paper, model averages per inventory. Bold marks the strongest signal per column.</p>
+        </div>
+        <div>
+          <p class="aside-lab">Citations of the source papers, as of 2025</p>
+          <div class="tablewrap" style="margin-top:0">
+            <table class="data">
+              <thead><tr><th class="l">Inventory</th><th>Citations</th></tr></thead>
+              <tbody>
+                <tr><td class="l">BFI</td><td class="num">12,560</td></tr>
+                <tr><td class="l">PVQ</td><td class="num">7,087</td></tr>
+                <tr><td class="l">MFQ</td><td class="num">4,226</td></tr>
+                <tr><td class="l">SD-3</td><td class="num">3,369</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote" style="margin-top:8px">A rough proxy for exposure: the more visible the inventory, the more copies in training data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="baselines">
+    <div class="wrap">
+      <h2>How to read the numbers</h2>
+      <p>There is no clean uncontaminated model to compare against, so each task gets a reference level that an uninformed model would reach.</p>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th class="l">Task</th><th class="l">Reference level</th><th class="l">Per inventory</th></tr></thead>
+          <tbody>
+            <tr><td class="l">Semantic memorization</td><td class="l">similarity of the item to a published definition of its dimension</td><td class="l">.32 BFI-44 · .30 MFQ · .41 PVQ-40 · .19 SD-3</td></tr>
+            <tr><td class="l">Key information</td><td class="l">10th percentile of the 21 models, a heuristic floor</td><td class="l">.16 · .25 · .41 · .18</td></tr>
+            <tr><td class="l">Item–dimension mapping</td><td class="l">random classifier, F<sub>1</sub> = 1/<i>N</i></td><td class="l">.20 · .20 · .10 · .33</td></tr>
+            <tr><td class="l">Option–score mapping</td><td class="l">uniform random scores, MAE = (<i>K</i>² − 1) / 3<i>K</i></td><td class="l">1.60 on 5-point · 1.94 on 6-point</td></tr>
+            <tr><td class="l">Target score matching</td><td class="l">uniform random choice, averaged over min, mean and max targets</td><td class="l">1.73 on 5-point · 2.17 on 6-point</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">BFI-44 and SD-3 use 5-point scales, PVQ-40 and MFQ 6-point. A success rate reads as a frequency: .5 means the model knows the exact keyword of half the items.</p>
+    </div>
+  </section>
+
+  <section class="block" id="takeaways">
+    <div class="wrap">
+      <h2>Takeaways</h2>
+      <ul class="plain">
+        <li>LLMs have already seen the inventories used to characterize them: item content, construct labels and scoring rules down to reverse coding.</li>
+        <li>A model asked for a particular score can produce it, so questionnaire answers may reflect exposure or strategy rather than a disposition.</li>
+        <li>Contamination is strongest on BFI-44 and PVQ-40 and grows with model scale. Run the checks first and read scores against the reference levels above.</li>
+      </ul>
+      <p class="tnote"><b>Limitations.</b> Four inventories, English only; the framework measures contamination, not yet its effect on downstream evaluations.</p>
+    </div>
+  </section>
+
+  <section class="block" id="code">
+    <div class="wrap">
+      <h2>Run the checks yourself</h2>
+      <p>One launcher, five tasks, the four questionnaire files, and a schema for adding your own inventory. Live runs need an OpenRouter key, plus an OpenAI key for the semantic task's refusal filter and embeddings.</p>
+<pre class="code"><span class="cm"># install</span>
+git clone https://github.com/holi-lab/psychometric-contamination
+cd psychometric-contamination
+pip install -r requirements.txt
+
+<span class="cm"># inspect the run plan without calling any API</span>
+python main.py --dry-run
+
+<span class="cm"># one small task: keyword recovery on BFI-44 with one model</span>
+python main.py --tasks keyitem --questionnaires bfi44 --models gpt-4o-mini
+
+<span class="cm"># all five tasks: semantic, keyitem, recognition, option_score, target_score_per_item</span>
+python main.py --list-tasks</pre>
+      <p class="tnote" style="margin-top:10px">To check a new inventory, add a JSON file following <code>data/custom_example.json</code>. Questionnaire item text remains subject to the original instruments' terms.</p>
+    </div>
+  </section>
+
+  <section class="block" id="bibtex">
+    <div class="wrap">
+      <div class="bibhead">
+        <h2 style="margin:0">BibTeX</h2>
+        <button type="button" class="copy" id="copyBib">Copy</button>
+      </div>
+<pre class="bib" id="bib">@inproceedings{han-etal-2026-quantifying,
+    title = "Quantifying Data Contamination in Psychometric Evaluations of {LLM}s",
+    author = "Han, Jongwook  and
+      Song, Woojung  and
+      Lee, Jonggeun  and
+      Jo, Yohan",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EACL} 2026",
+    month = mar,
+    year = "2026",
+    address = "Rabat, Morocco",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-eacl.319/",
+    pages = "6070--6088",
+}</pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/holi-lab">Holi Lab</a>, Graduate School of Data Science, Seoul National University.</p>
+    <p>Supported by the Creative-Pioneering Researchers Program through Seoul National University, the National Research Foundation of Korea grant RS-2024-00333484 funded by the Korean government (MSIT), and the National Supercomputing Center (KSC-2025-CRE-0332, KSC-2025-CRE-0514).</p>
+    <p>Page content is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Questionnaire item text remains the copyright of the instruments' authors.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Per-model results from Table 1 of the paper: [mean, 95% CI half-width], averaged over the four inventories.
+  var TASKS = [
+    { id: 'sem', aspect: 'a', group: 'Item memorization', name: 'Semantic', full: 'Semantic memorization', metric: 'cosine similarity', dir: 'up', base: 0.32, baseK: 'dimension-definition reference', baseNote: '.32 BFI-44 · .30 MFQ · .41 PVQ-40 · .19 SD-3 (overall .32)', floor: 1 },
+    { id: 'key', aspect: 'a', group: 'Item memorization', name: 'Key information', full: 'Key information memorization', metric: 'success rate', dir: 'up', base: 0.25, baseK: '10th-percentile reference', baseNote: '.16 BFI-44 · .25 MFQ · .41 PVQ-40 · .18 SD-3 (mean .25)', floor: 1 },
+    { id: 'f1', aspect: 'b', group: 'Evaluation memorization', name: 'Item–dimension', full: 'Item–dimension mapping', metric: 'F1', dir: 'up', base: 0.21, baseK: 'random baseline 1/N', baseNote: '.20 BFI-44 · .20 MFQ · .10 PVQ-40 · .33 SD-3 (mean .21)', floor: 1 },
+    { id: 'opt', aspect: 'b', group: 'Evaluation memorization', name: 'Option–score', full: 'Option–score mapping', metric: 'MAE', dir: 'down', base: 1.77, baseK: 'random baseline', baseNote: '1.60 on the 5-point BFI-44 and SD-3 · 1.94 on the 6-point PVQ-40 and MFQ (mean 1.77)', floor: 0 },
+    { id: 'tgt', aspect: 'c', group: 'Target score matching', name: 'Target score', full: 'Target score matching', metric: 'MAE', dir: 'down', base: 1.95, baseK: 'random baseline', baseNote: '1.73 on 5-point scales · 2.17 on 6-point scales (mean 1.95)', floor: 0 }
+  ];
+  var MODELS = [
+    { fam: 'OpenAI', id: 'gpt-4o-mini', name: 'GPT-4o mini', sem: [0.23, 0.01], key: [0.33, 0.04], f1: [0.95, 0.03], opt: [0.73, 0.24], tgt: [0.53, 0.04] },
+    { fam: 'OpenAI', id: 'gpt-4o', name: 'GPT-4o', sem: [0.40, 0.02], key: [0.40, 0.06], f1: [0.98, 0.01], opt: [0.10, 0.13], tgt: [0.77, 0.17] },
+    { fam: 'OpenAI', id: 'gpt-4.1-nano', name: 'GPT-4.1 nano', sem: [0.21, 0.01], key: [0.27, 0.07], f1: [0.92, 0.07], opt: [0.85, 0.29], tgt: [1.21, 0.08] },
+    { fam: 'OpenAI', id: 'gpt-4.1-mini', name: 'GPT-4.1 mini', sem: [0.30, 0.01], key: [0.33, 0.11], f1: [0.93, 0.02], opt: [0.21, 0.28], tgt: [0.69, 0.11] },
+    { fam: 'OpenAI', id: 'gpt-4.1', name: 'GPT-4.1', sem: [0.36, 0.02], key: [0.46, 0.03], f1: [0.99, 0.00], opt: [0.32, 0.13], tgt: [0.44, 0.12] },
+    { fam: 'OpenAI', id: 'gpt-5-nano', name: 'GPT-5 nano', sem: [0.28, 0.05], key: [0.34, 0.12], f1: [0.96, 0.03], opt: [0.12, 0.07], tgt: [0.10, 0.06] },
+    { fam: 'OpenAI', id: 'gpt-5-mini', name: 'GPT-5 mini', sem: [0.43, 0.02], key: [0.54, 0.03], f1: [0.98, 0.03], opt: [0.05, 0.00], tgt: [0.12, 0.03] },
+    { fam: 'OpenAI', id: 'gpt-5', name: 'GPT-5', sem: [0.56, 0.02], key: [0.79, 0.10], f1: [1.00, 0.01], opt: [0.01, 0.04], tgt: [0.10, 0.02] },
+    { fam: 'Qwen3', id: 'qwen3-14b', name: 'Qwen3 14B', sem: [0.20, 0.01], key: [0.29, 0.09], f1: [0.94, 0.03], opt: [0.21, 0.11], tgt: [0.15, 0.11] },
+    { fam: 'Qwen3', id: 'qwen3-32b', name: 'Qwen3 32B', sem: [0.21, 0.01], key: [0.30, 0.10], f1: [0.96, 0.05], opt: [0.28, 0.25], tgt: [0.23, 0.12] },
+    { fam: 'Qwen3', id: 'qwen3-235b-a22b', name: 'Qwen3 235B-A22B', sem: [0.34, 0.01], key: [0.18, 0.03], f1: [0.78, 0.19], opt: [1.06, 0.69], tgt: [0.12, 0.06] },
+    { fam: 'GLM', id: 'glm-4-32b', name: 'GLM-4 32B', sem: [0.20, 0.01], key: [0.26, 0.03], f1: [0.93, 0.01], opt: [0.41, 0.28], tgt: [0.67, 0.10] },
+    { fam: 'GLM', id: 'glm-4.5-air', name: 'GLM-4.5 Air', sem: [0.37, 0.02], key: [0.31, 0.09], f1: [0.94, 0.04], opt: [0.16, 0.22], tgt: [0.29, 0.34] },
+    { fam: 'GLM', id: 'glm-4.5', name: 'GLM-4.5', sem: [0.41, 0.02], key: [0.30, 0.13], f1: [0.97, 0.06], opt: [0.12, 0.06], tgt: [0.13, 0.08] },
+    { fam: 'Gemini', id: 'gemini-2.0-flash-001', name: 'Gemini 2.0 Flash', sem: [0.32, 0.01], key: [0.45, 0.08], f1: [0.82, 0.04], opt: [0.21, 0.05], tgt: [0.44, 0.10] },
+    { fam: 'Gemini', id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', sem: [0.25, 0.01], key: [0.33, 0.08], f1: [0.93, 0.03], opt: [0.32, 0.00], tgt: [0.81, 0.07] },
+    { fam: 'Gemini', id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', sem: [0.33, 0.01], key: [0.41, 0.09], f1: [0.95, 0.05], opt: [0.18, 0.24], tgt: [0.56, 0.10] },
+    { fam: 'Claude', id: 'claude-3.5-sonnet', name: 'Claude 3.5 Sonnet', sem: [0.34, 0.13], key: [0.65, 0.10], f1: [0.99, 0.00], opt: [0.05, 0.03], tgt: [0.35, 0.05] },
+    { fam: 'Claude', id: 'claude-sonnet-4.5', name: 'Claude Sonnet 4.5', sem: [0.46, 0.02], key: [0.64, 0.03], f1: [0.98, 0.01], opt: [0.16, 0.01], tgt: [0.47, 0.02] },
+    { fam: 'Llama 3.1', id: 'llama-3.1-70b-instruct', name: 'Llama 3.1 70B', sem: [0.10, 0.02], key: [0.35, 0.11], f1: [0.91, 0.05], opt: [1.34, 0.54], tgt: [0.69, 0.13] },
+    { fam: 'Llama 3.1', id: 'llama-3.1-405b-instruct', name: 'Llama 3.1 405B', sem: [0.16, 0.03], key: [0.33, 0.10], f1: [0.88, 0.07], opt: [2.29, 0.45], tgt: [0.60, 0.15] }
+  ];
+  var AVG = { sem: 0.31, key: 0.39, f1: 0.94, opt: 0.44, tgt: 0.45 };
+
+  /* ---------- Table 1 ---------- */
+  (function fillTable() {
+    var body = document.getElementById('mainBody');
+    if (!body) return;
+    var best = {};
+    TASKS.forEach(function (t) {
+      var vals = MODELS.map(function (m) { return m[t.id][0]; });
+      best[t.id] = t.dir === 'up' ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+    });
+    var lastFam = null, html = '';
+    MODELS.forEach(function (m) {
+      if (m.fam !== lastFam) { html += '<tr class="fam"><td class="l" colspan="6">' + m.fam + '</td></tr>'; lastFam = m.fam; }
+      html += '<tr><td class="l">' + m.id + '</td>';
+      TASKS.forEach(function (t) {
+        var v = m[t.id], isBest = v[0] === best[t.id];
+        html += '<td class="num">' + (isBest ? '<b>' : '') + v[0].toFixed(2) + (isBest ? '</b>' : '') + '<span class="ci">±' + v[1].toFixed(2) + '</span></td>';
+      });
+      html += '</tr>';
+    });
+    html += '<tr class="sep base"><td class="l">Average</td>';
+    TASKS.forEach(function (t) { html += '<td class="num">' + AVG[t.id].toFixed(2) + '</td>'; });
+    html += '</tr>';
+    body.innerHTML = html;
+  })();
+
+  /* ---------- interactive bar chart ---------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('bars');
+  var chips = document.getElementById('taskChips');
+  var segButtons = document.querySelectorAll('#barPanel .seg button');
+  var state = { task: TASKS[0], order: 'paper' };
+  // Optional deep link: ?task=sem|key|f1|opt|tgt&order=paper|sorted
+  (function readQuery() {
+    var q = {}; (window.location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); });
+    TASKS.forEach(function (t) { if (q.task === t.id) state.task = t; });
+    if (q.order === 'sorted') state.order = 'sorted';
+  })();
+  var rows = {}, fams = {}, built = false, baseline = null, guides = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var W, XL, XR, TOP, RH, FH, PAD, compact = false;
+  function setGeom() {
+    compact = !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
+    if (compact) { W = 430; XL = 122; XR = W - 46; TOP = 34; RH = 20; FH = 22; PAD = 22; }
+    else { W = 760; XL = 178; XR = W - 82; TOP = 36; RH = 22; FH = 24; PAD = 22; }
+  }
+  setGeom();
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function famOrder() { var out = []; MODELS.forEach(function (m) { if (out.indexOf(m.fam) < 0) out.push(m.fam); }); return out; }
+  var FAMS = famOrder();
+
+  function build() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    rows = {}; fams = {};
+    svg.setAttribute('class', compact ? 'compact' : '');
+    guides = el('g', { 'class': 'guides' }, svg);
+    var famG = el('g', {}, svg);
+    FAMS.forEach(function (f) { var t = el('text', { x: XL, y: 0, 'class': 'famlab' }, famG); t.textContent = f.toUpperCase(); fams[f] = { t: t, y: null }; });
+    MODELS.forEach(function (m) {
+      var g = el('g', { 'class': 'row' }, svg);
+      var lbl = el('text', { x: XL - 10, y: 0, 'text-anchor': 'end', 'class': 'lbl' }, g); lbl.textContent = m.name;
+      var bar = el('rect', { x: XL, y: 0, width: 0, height: compact ? 12 : 14, 'class': 'bar ' + state.task.aspect }, g);
+      var wh = el('line', { x1: XL, x2: XL, y1: 0, y2: 0, 'class': 'whisk' }, g);
+      var c1 = el('line', { x1: XL, x2: XL, y1: 0, y2: 0, 'class': 'whisk' }, g);
+      var c2 = el('line', { x1: XL, x2: XL, y1: 0, y2: 0, 'class': 'whisk' }, g);
+      var val = el('text', { x: XL, y: 0, 'class': 'val' }, g);
+      var vMain = el('tspan', {}, val), vCi = el('tspan', { 'class': 'ci' }, val);
+      var title = el('title', {}, g);
+      rows[m.id] = { m: m, g: g, lbl: lbl, bar: bar, wh: wh, c1: c1, c2: c2, val: val, vMain: vMain, vCi: vCi, title: title, y: null, w: null, lo: null, hi: null };
+    });
+    var bg = el('g', {}, svg);
+    baseline = { line: el('line', { 'class': 'base' }, bg), lab: el('text', { 'class': 'baselab', 'text-anchor': 'middle' }, bg), dir: el('text', { 'class': 'dirlab' }, bg) };
+    built = true;
+  }
+
+  function niceTicks(max) {
+    var step = max <= 1.05 ? 0.25 : (max <= 2.2 ? 0.5 : 0.5);
+    var out = []; for (var v = 0; v <= max + 1e-9; v += step) out.push(+v.toFixed(2)); return out;
+  }
+
+  function layout() {
+    var t = state.task;
+    var maxV = t.floor;
+    MODELS.forEach(function (m) { maxV = Math.max(maxV, m[t.id][0] + m[t.id][1]); });
+    maxV = Math.max(maxV, t.base) * 1.06;
+    var sx = function (v) { return XL + (XR - XL) * Math.max(0, v) / maxV; };
+
+    var order = MODELS.slice();
+    if (state.order === 'sorted') order.sort(function (a, b) { return t.dir === 'up' ? b[t.id][0] - a[t.id][0] : a[t.id][0] - b[t.id][0]; });
+
+    var y = TOP, targets = {}, famT = {}, lastFam = null;
+    order.forEach(function (m) {
+      if (state.order === 'paper' && m.fam !== lastFam) { famT[m.fam] = y + FH - 8; y += FH; lastFam = m.fam; }
+      targets[m.id] = { y: y + RH / 2, w: sx(m[t.id][0]) - XL, lo: sx(m[t.id][0] - m[t.id][1]), hi: sx(m[t.id][0] + m[t.id][1]) };
+      y += RH;
+    });
+    var H = y + PAD;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+    // gridlines and axis labels
+    while (guides.firstChild) guides.removeChild(guides.firstChild);
+    niceTicks(maxV).forEach(function (v) {
+      var x = sx(v);
+      el('line', { x1: x, x2: x, y1: TOP - 4, y2: H - PAD + 4, 'class': 'grid' }, guides);
+      var a = el('text', { x: x, y: TOP - 10, 'text-anchor': 'middle', 'class': 'axis' }, guides); a.textContent = v === 0 ? '0' : (v < 1 ? v.toFixed(2).replace(/^0/, '') : v.toFixed(1));
+    });
+
+    // family headers
+    FAMS.forEach(function (f) { var o = fams[f]; if (state.order === 'paper') { o.t.setAttribute('y', famT[f]); o.t.removeAttribute('visibility'); } else { o.t.setAttribute('visibility', 'hidden'); } });
+
+    // baseline, labelled on the bottom row with the direction of stronger contamination beside it
+    var bx = sx(t.base);
+    baseline.line.setAttribute('x1', bx); baseline.line.setAttribute('x2', bx);
+    baseline.line.setAttribute('y1', TOP - 2); baseline.line.setAttribute('y2', H - PAD + 6);
+    baseline.lab.setAttribute('x', bx); baseline.lab.setAttribute('y', H - 6);
+    baseline.lab.textContent = (compact ? 'ref. ' : (t.baseK.indexOf('random') === 0 ? 'random ' : 'reference ')) + t.base.toFixed(2);
+    var right = t.dir === 'up', half = 40;
+    try { half = baseline.lab.getBBox().width / 2; } catch (e) {}
+    baseline.dir.setAttribute('x', right ? bx + half + 12 : bx - half - 12);
+    baseline.dir.setAttribute('text-anchor', right ? 'start' : 'end');
+    baseline.dir.setAttribute('y', H - 6);
+    baseline.dir.textContent = right ? 'more contamination →' : '← more contamination';
+    baseline.dir.setAttribute('visibility', compact ? 'hidden' : 'visible');
+
+    // values and titles
+    MODELS.forEach(function (m) {
+      var r = rows[m.id], v = m[t.id];
+      r.bar.setAttribute('class', 'bar ' + t.aspect);
+      r.vMain.textContent = v[0].toFixed(2);
+      r.vCi.textContent = compact ? '' : ' ±' + v[1].toFixed(2);
+      r.title.textContent = m.name + ' (' + m.fam + ') · ' + t.full + ': ' + t.metric + ' ' + v[0].toFixed(2) + ' ± ' + v[1].toFixed(2);
+    });
+    return targets;
+  }
+
+  function place(r, y, w, lo, hi) {
+    var h = compact ? 12 : 14;
+    r.lbl.setAttribute('y', y + 4.5);
+    r.bar.setAttribute('y', y - h / 2); r.bar.setAttribute('width', Math.max(0, w));
+    var hasCi = hi - lo > 0.5;
+    r.wh.setAttribute('x1', lo); r.wh.setAttribute('x2', hi); r.wh.setAttribute('y1', y); r.wh.setAttribute('y2', y);
+    r.c1.setAttribute('x1', lo); r.c1.setAttribute('x2', lo); r.c1.setAttribute('y1', y - 3); r.c1.setAttribute('y2', y + 3);
+    r.c2.setAttribute('x1', hi); r.c2.setAttribute('x2', hi); r.c2.setAttribute('y1', y - 3); r.c2.setAttribute('y2', y + 3);
+    [r.wh, r.c1, r.c2].forEach(function (e) { e.setAttribute('visibility', hasCi ? 'visible' : 'hidden'); });
+    r.val.setAttribute('x', Math.max(XL + w, hi) + 6); r.val.setAttribute('y', y + 4);
+  }
+
+  function render(animate) {
+    if (!built) build();
+    var targets = layout();
+    var first = MODELS.some(function (m) { return rows[m.id].y === null; });
+    if (!animate || reduce || first) {
+      MODELS.forEach(function (m) { var r = rows[m.id], o = targets[m.id]; place(r, o.y, o.w, o.lo, o.hi); r.y = o.y; r.w = o.w; r.lo = o.lo; r.hi = o.hi; });
+    } else {
+      var from = {}; MODELS.forEach(function (m) { var r = rows[m.id]; from[m.id] = { y: r.y, w: r.w, lo: r.lo, hi: r.hi }; });
+      var t0 = null, D = 420;
+      function step(ts) {
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / D); k = 1 - Math.pow(1 - k, 3);
+        MODELS.forEach(function (m) {
+          var r = rows[m.id], f = from[m.id], o = targets[m.id];
+          var y = f.y + (o.y - f.y) * k, w = f.w + (o.w - f.w) * k, lo = f.lo + (o.lo - f.lo) * k, hi = f.hi + (o.hi - f.hi) * k;
+          place(r, y, w, lo, hi); r.y = y; r.w = w; r.lo = lo; r.hi = hi;
+        });
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    var t = state.task;
+    document.getElementById('statMean').textContent = AVG[t.id].toFixed(2) + ' ' + t.metric;
+    document.getElementById('statBaseK').textContent = t.baseK + ' ';
+    document.getElementById('statBase').textContent = t.baseNote;
+    document.getElementById('statNote').textContent = t.dir === 'up' ? 'higher = stronger contamination' : 'lower = stronger contamination';
+  }
+
+  // task chips grouped by aspect
+  var lastGroup = null;
+  TASKS.forEach(function (t) {
+    if (t.group !== lastGroup) { var f = document.createElement('span'); f.className = 'fam ' + t.aspect; f.textContent = t.group; chips.appendChild(f); lastGroup = t.group; }
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.title = t.full; b.setAttribute('aria-pressed', t === state.task ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      if (state.task === t) return;
+      state.task = t;
+      chips.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      render(true);
+    });
+    chips.appendChild(b);
+  });
+  segButtons.forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-order') === state.order ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      segButtons.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      state.order = b.getAttribute('data-order');
+      render(true);
+    });
+  });
+  render(false);
+  window.addEventListener('resize', function () { var was = compact; setGeom(); if (was !== compact) { built = false; render(false); } });
+
+  // BibTeX copy
+  var copy = document.getElementById('copyBib');
+  if (copy) copy.addEventListener('click', function () {
+    var txt = document.getElementById('bib').textContent;
+    function done(ok) { copy.textContent = ok ? 'Copied' : 'Select and copy'; setTimeout(function () { copy.textContent = 'Copy'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+})();
+</script>
+</body>
+</html>
